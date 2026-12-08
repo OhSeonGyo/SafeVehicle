@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    tools:context=".MainActivity"
+    tools:theme="@style/AppTheme">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:text="@string/legal_screen_title"
+        android:textColor="#142A43"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#E5F4F3"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/legal_notice_title"
+            android:textColor="#087F7B"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:lineSpacingExtra="3dp"
+            android:text="@string/legal_notice_body"
+            android:textColor="#355367"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="@string/legal_face_title"
+        android:textColor="#142A43"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="#FFFFFF"
+        android:lineSpacingExtra="4dp"
+        android:padding="14dp"
+        android:text="@string/legal_face_body"
+        android:textColor="#40586B"
+        android:textSize="13sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="#FFFFFF"
+        android:lineSpacingExtra="4dp"
+        android:padding="14dp"
+        android:text="@string/legal_face_action"
+        android:textColor="#40586B"
+        android:textSize="13sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="@string/legal_child_title"
+        android:textColor="#142A43"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="#FFFFFF"
+        android:lineSpacingExtra="4dp"
+        android:padding="14dp"
+        android:text="@string/legal_child_body"
+        android:textColor="#40586B"
+        android:textSize="13sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="@string/legal_consent_title"
+        android:textColor="#142A43"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="#FFFFFF"
+        android:lineSpacingExtra="4dp"
+        android:padding="14dp"
+        android:text="@string/legal_consent_body"
+        android:textColor="#40586B"
+        android:textSize="13sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="@string/legal_sms_title"
+        android:textColor="#142A43"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="#FFFFFF"
+        android:lineSpacingExtra="4dp"
+        android:padding="14dp"
+        android:text="@string/legal_sms_body"
+        android:textColor="#40586B"
+        android:textSize="13sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="@string/legal_retention_title"
+        android:textColor="#142A43"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="#FFFFFF"
+        android:lineSpacingExtra="4dp"
+        android:padding="14dp"
+        android:text="@string/legal_retention_body"
+        android:textColor="#40586B"
+        android:textSize="13sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="@string/legal_law_links_title"
+        android:textColor="#142A43"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/legalLinkOrdinance"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="#FFFFFF"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="14dp"
+        android:text="@string/legal_link_ordinance"
+        android:textColor="#087F7B"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/legalLinkChildren"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="#FFFFFF"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="14dp"
+        android:text="@string/legal_link_children"
+        android:textColor="#087F7B"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/legalLinkSensitive"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="#FFFFFF"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="14dp"
+        android:text="@string/legal_link_sensitive"
+        android:textColor="#087F7B"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/legalLinkDisposal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="#FFFFFF"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="14dp"
+        android:text="@string/legal_link_disposal"
+        android:textColor="#087F7B"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/legalLinkConsent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="#FFFFFF"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="14dp"
+        android:text="@string/legal_link_consent"
+        android:textColor="#087F7B"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/legalLinkSecurity"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="#FFFFFF"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="14dp"
+        android:text="@string/legal_link_security"
+        android:textColor="#087F7B"
+        android:textSize="13sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="8dp"
+        android:gravity="end"
+        android:text="@string/legal_last_checked"
+        android:textColor="#6F8192"
+        android:textSize="11sp" />
+</LinearLayout>

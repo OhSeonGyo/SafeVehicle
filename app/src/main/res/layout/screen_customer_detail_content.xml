@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    tools:context=".MainActivity"
+    tools:theme="@style/AppTheme">
+
+    <ImageView
+        android:id="@+id/detailCustomerPhoto"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:layout_marginBottom="12dp"
+        android:background="#FFFFFF"
+        android:scaleType="centerCrop" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#FFFFFF"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/customer_student_name"
+            android:textColor="#6F8192"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/detailStudentName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="#142A43"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            tools:text="@string/preview_student_name" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="#FFFFFF"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/customer_guardian_name"
+            android:textColor="#6F8192"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/detailGuardianName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="#142A43"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            tools:text="@string/customer_guardian_name" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="#FFFFFF"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/customer_phone"
+            android:textColor="#6F8192"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/detailPhone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="#142A43"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            tools:text="@string/preview_phone_number" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/editCustomerButton"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="#16A6A1"
+        android:text="@string/customer_edit_button"
+        android:textColor="#FFFFFF" />
+</LinearLayout>

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/loginRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F4F7FA"
+    android:orientation="vertical"
+    tools:context=".LoginActivity"
+    tools:theme="@style/AppTheme">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="26dp"
+            android:paddingTop="42dp"
+            android:paddingEnd="26dp"
+            android:paddingBottom="24dp">
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/login_title"
+            android:textColor="#142A43"
+            android:textSize="25sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="26dp"
+            android:text="@string/login_subtitle"
+            android:textColor="#6F8192"
+            android:textSize="14sp" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="@string/login_id_label"
+            android:textColor="#65798A"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+        <EditText
+            android:id="@+id/loginId"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:background="#FFFFFF"
+            android:hint="@string/login_id_hint"
+            android:inputType="textVisiblePassword"
+            android:paddingHorizontal="14dp"
+            android:singleLine="true"
+            android:textColor="#142A43"
+            android:textColorHint="#9AA9B6"
+            tools:text="@string/preview_login_id"
+            android:textSize="14sp" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="10dp"
+            android:text="@string/login_id_help"
+            android:textColor="#6F8192"
+            android:textSize="11sp" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="@string/login_password_label"
+            android:textColor="#65798A"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:background="#FFFFFF"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <EditText
+                android:id="@+id/loginPassword"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:hint="@string/login_password_hint"
+                android:inputType="textPassword"
+                android:imeOptions="actionDone"
+                android:paddingStart="14dp"
+                android:singleLine="true"
+                android:textColor="#142A43"
+                android:textColorHint="#9AA9B6"
+                tools:text="@string/preview_login_password"
+                android:textSize="14sp" />
+            <ImageButton
+                android:id="@+id/loginPasswordEye"
+                android:layout_width="48dp"
+                android:layout_height="match_parent"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/password_show"
+                android:padding="14dp"
+                android:src="@drawable/ic_visibility_off"
+                app:tint="#6F8192" />
+        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/login_password_requirements"
+            android:textColor="#6F8192"
+            android:textSize="11sp" />
+        <TextView
+            android:id="@+id/loginError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="#C45252"
+            android:textSize="12sp" />
+        <Button
+            android:id="@+id/loginButton"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="100dp"
+            android:backgroundTint="#16A6A1"
+            android:text="@string/login_button"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/login_info"
+            android:textColor="#6F8192"
+            android:textSize="11sp" />
+        </LinearLayout>
+    </ScrollView>
+
+    <ImageView
+        android:layout_width="160dp"
+        android:layout_height="23dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="50dp"
+        android:adjustViewBounds="true"
+        android:contentDescription="@string/brand_logo_description"
+        android:scaleType="fitCenter"
+        android:src="@drawable/aisofttech_logo" />
+</LinearLayout>

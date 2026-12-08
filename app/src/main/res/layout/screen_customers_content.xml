@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    tools:context=".MainActivity"
+    tools:theme="@style/AppTheme">
+
+    <TextView
+        android:id="@+id/customerCount"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#6F8192"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        tools:text="@string/preview_customer_count" />
+
+    <EditText
+        android:id="@+id/customerSearch"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginTop="10dp"
+        android:background="#FFFFFF"
+        android:hint="@string/customer_search_hint"
+        android:imeOptions="actionSearch"
+        android:paddingHorizontal="14dp"
+        android:singleLine="true"
+        android:textColor="#142A43"
+        android:textSize="14sp" />
+
+    <LinearLayout
+        android:id="@+id/customerManagementControls"
+        android:layout_width="match_parent"
+        android:layout_height="42dp"
+        android:layout_marginTop="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <CheckBox
+            android:id="@+id/selectAllCustomers"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:buttonTint="#16A6A1"
+            android:text="@string/customer_select_all"
+            android:textColor="#6F8192"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/deleteSelectedCustomers"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:backgroundTint="#FFFFFF"
+            android:text="@string/customer_delete_selected"
+            android:textColor="#B44646"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/deleteAllCustomers"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginStart="6dp"
+            android:backgroundTint="#FFFFFF"
+            android:text="@string/customer_delete_all"
+            android:textColor="#B44646"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/customerRows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <Button
+        android:id="@+id/addCustomerButton"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="14dp"
+        android:backgroundTint="#16A6A1"
+        android:text="@string/customer_add_button"
+        android:textColor="#FFFFFF" />
+</LinearLayout>

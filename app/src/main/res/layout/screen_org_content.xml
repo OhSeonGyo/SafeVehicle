@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    tools:context=".MainActivity"
+    tools:theme="@style/AppTheme">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:text="@string/org_current_label"
+        android:textColor="#65798A"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/organizationInput"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="#FFFFFF"
+        android:hint="@string/org_input_hint"
+        android:paddingHorizontal="14dp"
+        android:singleLine="true"
+        android:textColor="#142A43"
+        android:textSize="14sp"
+        tools:text="@string/main_org_prompt" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/org_help"
+        android:textColor="#6F8192"
+        android:textSize="12sp" />
+
+    <Button
+        android:id="@+id/saveOrganization"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="20dp"
+        android:backgroundTint="#16A6A1"
+        android:text="@string/save"
+        android:textColor="#FFFFFF" />
+
+    <Button
+        android:id="@+id/cancelOrganization"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:backgroundTint="#E4EBF1"
+        android:text="@string/cancel"
+        android:textColor="#142A43" />
+</LinearLayout>

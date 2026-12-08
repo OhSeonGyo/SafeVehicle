@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    tools:context=".MainActivity"
+    tools:theme="@style/AppTheme">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:text="@string/customer_face_section"
+        android:textColor="#65798A"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <FrameLayout
+        android:id="@+id/customerCameraContainer"
+        android:layout_width="match_parent"
+        android:layout_height="210dp"
+        android:background="#182430">
+
+        <TextView
+            android:id="@+id/customerPhotoPlaceholder"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:padding="20dp"
+            android:text="@string/customer_photo_placeholder"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
+
+        <ImageView
+            android:id="@+id/customerPhoto"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/customer_photo_description"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/customerPhotoLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:textColor="#6F8192"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <Button
+        android:id="@+id/captureCustomerPhoto"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="9dp"
+        android:backgroundTint="#E4EBF1"
+        android:text="@string/customer_capture_button"
+        android:textColor="#142A43" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:layout_marginBottom="8dp"
+        android:text="@string/customer_info_section"
+        android:textColor="#65798A"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/studentNameInput"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="#FFFFFF"
+        android:hint="@string/customer_student_hint"
+        android:inputType="textPersonName|textCapWords"
+        android:paddingHorizontal="14dp"
+        android:singleLine="true"
+        android:textColor="#142A43"
+        android:textSize="14sp" />
+
+    <EditText
+        android:id="@+id/guardianNameInput"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginTop="10dp"
+        android:background="#FFFFFF"
+        android:hint="@string/customer_guardian_hint"
+        android:inputType="textPersonName|textCapWords"
+        android:paddingHorizontal="14dp"
+        android:singleLine="true"
+        android:textColor="#142A43"
+        android:textSize="14sp" />
+
+    <EditText
+        android:id="@+id/phoneInput"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginTop="10dp"
+        android:background="#FFFFFF"
+        android:hint="@string/customer_phone_hint"
+        android:digits="0123456789"
+        android:inputType="number"
+        android:maxLength="11"
+        android:paddingHorizontal="14dp"
+        android:singleLine="true"
+        android:textColor="#142A43"
+        android:textSize="14sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="@string/customer_phone_help"
+        android:textColor="#6F8192"
+        android:textSize="11sp" />
+
+    <Button
+        android:id="@+id/saveCustomerButton"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="#16A6A1"
+        android:text="@string/customer_save_button"
+        android:textColor="#FFFFFF" />
+</LinearLayout>
