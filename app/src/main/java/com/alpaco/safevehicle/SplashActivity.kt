@@ -43,7 +43,7 @@ class SplashActivity : Activity() {
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).apply {
-            isAppearanceLightStatusBars = false
+            isAppearanceLightStatusBars     = false
             isAppearanceLightNavigationBars = false
         }
 
