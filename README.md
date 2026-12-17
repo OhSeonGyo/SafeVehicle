@@ -1,7 +1,7 @@
 # 안심승하차 Android 앱
 
 - 앱 표시 이름: 안심승하차
-- 패키지명: `com.aist.safevehicle`
+- 패키지명: `com.alpaco.safevehicle`
 - 구현: Kotlin, Android native Views, Android Camera2, SQLite
 
 ## 빌드

@@ -46,8 +46,8 @@
     </LinearLayout>
 
     <FrameLayout
-        android:layout_width="168dp"
-        android:layout_height="24dp">
+        android:layout_width="103dp"
+        android:layout_height="36dp">
 
         <ImageView
             android:layout_width="match_parent"
@@ -55,15 +55,7 @@
             android:adjustViewBounds="true"
             android:contentDescription="@string/brand_logo_description"
             android:scaleType="fitCenter"
-            android:src="@drawable/aisofttech_logo"
+            android:src="@drawable/alpaco_logo"
             app:tint="#FFFFFF" />
-
-        <View
-            android:layout_width="4dp"
-            android:layout_height="4dp"
-            android:layout_gravity="top|start"
-            android:layout_marginStart="24dp"
-            android:layout_marginTop="1dp"
-            android:background="@drawable/bg_brand_logo_accent" />
     </FrameLayout>
 </LinearLayout>

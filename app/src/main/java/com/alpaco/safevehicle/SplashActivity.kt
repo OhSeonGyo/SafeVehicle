@@ -1,4 +1,4 @@
-package com.aist.safevehicle
+package com.alpaco.safevehicle
 
 import android.annotation.SuppressLint
 import android.app.Activity

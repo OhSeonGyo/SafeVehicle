@@ -11,6 +11,7 @@
     android:paddingBottom="22dp">
 
     <FrameLayout
+        android:id="@+id/cardAlertIcon"
         android:layout_width="64dp"
         android:layout_height="64dp"
         android:background="@drawable/bg_face_action_icon"
@@ -45,6 +46,7 @@
         android:textSize="15sp" />
 
     <LinearLayout
+        android:id="@+id/cardAlertButtons"
         android:layout_width="match_parent"
         android:layout_height="52dp"
         android:layout_marginTop="24dp"

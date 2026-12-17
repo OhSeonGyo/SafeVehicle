@@ -1,4 +1,4 @@
-package com.aist.safevehicle
+package com.alpaco.safevehicle
 
 import android.content.BroadcastReceiver
 import android.content.Context

@@ -1,4 +1,4 @@
-package com.aist.safevehicle
+package com.alpaco.safevehicle
 
 import android.animation.ValueAnimator
 import android.content.Context

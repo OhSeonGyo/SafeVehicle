@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "com.aist.safevehicle"
+    namespace = "com.alpaco.safevehicle"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.aist.safevehicle"
+        applicationId = "com.alpaco.safevehicle"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

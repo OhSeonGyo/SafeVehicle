@@ -1,4 +1,4 @@
-package com.aist.safevehicle
+package com.alpaco.safevehicle
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -46,6 +46,7 @@ import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 import androidx.core.content.edit
+import androidx.core.net.toUri
 
 /**
  * 로그인 후 메인 운행 화면과 설정 및 고객 관리 화면을 담당
@@ -272,6 +273,7 @@ class MainActivity : ComponentActivity() {
         back: (() -> Unit)? = null
     ): LinearLayout {
         clearManualAdjustmentViews()
+
         if (currentScreen != screen) {
             cameraPreview?.closeCamera()
             cameraPreview = null
@@ -383,6 +385,7 @@ class MainActivity : ComponentActivity() {
             text = organizationName().ifBlank { getString(R.string.main_org_prompt) }
             setOnClickListener { renderOrgEditor() }
         }
+
         root.findViewById<View>(R.id.settingsButton).setOnClickListener { renderSettings() }
 
         val cameraContainer = root.findViewById<FrameLayout>(R.id.cameraContainer)
@@ -394,6 +397,7 @@ class MainActivity : ComponentActivity() {
                 setBackgroundResource(R.drawable.bg_customer_capture_circle)
                 clipToOutline = true
             }
+
             val stageSize = dp(320)
             cameraContainer.addView(
                 cameraStage,
@@ -405,9 +409,11 @@ class MainActivity : ComponentActivity() {
                     bottomMargin = dp(24)
                 }
             )
+
             val progressRing = FaceCaptureProgressView(this).apply {
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
+
             val cameraStatusLabel = TextView(this).apply {
                 text = getString(R.string.camera_status_preparing)
                 textSize = 13f
@@ -420,6 +426,7 @@ class MainActivity : ComponentActivity() {
                 setPadding(dp(14), dp(7), dp(14), dp(7))
                 setBackgroundResource(R.drawable.bg_camera_status_badge)
             }
+
             cameraContainer.addView(
                 cameraStatusLabel,
                 FrameLayout.LayoutParams(
@@ -434,9 +441,11 @@ class MainActivity : ComponentActivity() {
             val preview = PhoneCameraPreview(this).apply {
                 setBackgroundColor(Color.rgb(24, 36, 48))
                 hideStatusBadge()
+
                 onStatusChanged = { statusResource ->
                     cameraStatusLabel.setText(statusResource)
                 }
+
                 onFaceDetected = { bitmap ->
                     detectedFaceBitmap = bitmap
                     val action = activePassengerAction
@@ -568,6 +577,7 @@ class MainActivity : ComponentActivity() {
 
         screen.findViewById<TextView>(R.id.orgValue).text =
             organizationName().ifBlank { getString(R.string.main_org_prompt) }
+
         screen.findViewById<LinearLayout>(R.id.orgMenu).apply {
             background = roundRect(Color.WHITE, 14, Color.rgb(230, 237, 243))
             setOnClickListener { renderOrgEditor() }
@@ -621,23 +631,26 @@ class MainActivity : ComponentActivity() {
             renderSettings()
             return
         }
+
         manualAdjustmentAction = selectedAction
 
         val content = setPage("manualAdjustment", getString(R.string.manual_adjustment_title)) {
             renderMain()
         }
+
         val screen = inflatePageContent(R.layout.screen_manual_adjustment_content, content)
 
-        manualAdjustmentBoardingCount = screen.findViewById(R.id.manualAdjustmentBoardingCount)
-        manualAdjustmentAlightingCount = screen.findViewById(R.id.manualAdjustmentAlightingCount)
-        manualAdjustmentActionTitle = screen.findViewById(R.id.manualAdjustmentActionTitle)
-        manualAdjustmentDecreaseButton = screen.findViewById<Button>(
+        manualAdjustmentBoardingCount   = screen.findViewById(R.id.manualAdjustmentBoardingCount)
+        manualAdjustmentAlightingCount  = screen.findViewById(R.id.manualAdjustmentAlightingCount)
+        manualAdjustmentActionTitle     = screen.findViewById(R.id.manualAdjustmentActionTitle)
+        manualAdjustmentDecreaseButton  = screen.findViewById<Button>(
             R.id.manualAdjustmentDecreaseButton
         ).apply {
             isAllCaps = false
             disableSystemButtonShadow()
             setOnClickListener { adjustManualPassengerCount(-1) }
         }
+
         manualAdjustmentIncreaseButton = screen.findViewById<Button>(
             R.id.manualAdjustmentIncreaseButton
         ).apply {
@@ -667,14 +680,16 @@ class MainActivity : ComponentActivity() {
             }
         )
 
-        val isBoarding = manualAdjustmentAction == PassengerAction.BOARDING
-        val modeIsActive = activePassengerAction == manualAdjustmentAction
+        val isBoarding      = manualAdjustmentAction == PassengerAction.BOARDING
+        val modeIsActive    = activePassengerAction == manualAdjustmentAction
+
         manualAdjustmentIncreaseButton?.background = roundRect(
             if (isBoarding) blue else orange, 10
         )
 
         val canUndo = if (isBoarding) boarding > 0 && totalBoarding > alighting else alighting > 0
         val canAdd = isBoarding || boarding > 0
+
         manualAdjustmentDecreaseButton?.isEnabled = modeIsActive && canUndo
         manualAdjustmentDecreaseButton?.alpha = if (modeIsActive && canUndo) 1f else 0.45f
         manualAdjustmentIncreaseButton?.isEnabled = modeIsActive && canAdd
@@ -707,6 +722,7 @@ class MainActivity : ComponentActivity() {
                     nextAlighting = alighting
                 }
             }
+
             PassengerAction.ALIGHTING -> {
                 if (change > 0) {
                     if (boarding <= 0 || alighting >= totalBoarding) return
@@ -737,8 +753,10 @@ class MainActivity : ComponentActivity() {
             } else {
                 R.string.camera_status_alighting_recorded
             }
+
             showCardNotification(recordedMessage)
             playPassengerRecordedChime(manualAdjustmentAction)
+
             if (manualAdjustmentAction == PassengerAction.ALIGHTING && nextBoarding == 0) {
                 playAlertChime(AlertChime.ALIGHTING_COMPLETED)
                 showAlightingCompletedDialog()
@@ -749,17 +767,18 @@ class MainActivity : ComponentActivity() {
             } else {
                 R.string.manual_count_alighting_undone
             }
+
             showCardNotification(undoMessage)
         }
     }
 
     /** 화면 이동 전 이전 수동 조정 화면의 뷰 참조를 해제 */
     private fun clearManualAdjustmentViews() {
-        manualAdjustmentBoardingCount = null
-        manualAdjustmentAlightingCount = null
-        manualAdjustmentActionTitle = null
-        manualAdjustmentDecreaseButton = null
-        manualAdjustmentIncreaseButton = null
+        manualAdjustmentBoardingCount   = null
+        manualAdjustmentAlightingCount  = null
+        manualAdjustmentActionTitle     = null
+        manualAdjustmentDecreaseButton  = null
+        manualAdjustmentIncreaseButton  = null
     }
 
     /** 얼굴정보·아동 동의·문자 알림·보관과 삭제 기준을 설명하는 안내 화면을 표시 */
@@ -767,6 +786,7 @@ class MainActivity : ComponentActivity() {
         val content = setPage("legal", getString(R.string.legal_screen_title)) {
             renderSettings()
         }
+
         val screen = inflatePageContent(R.layout.screen_legal_content, content)
 
         bindLegalLink(
@@ -774,26 +794,31 @@ class MainActivity : ComponentActivity() {
             R.id.legalLinkOrdinance,
             "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1029720757"
         )
+
         bindLegalLink(
             screen,
             R.id.legalLinkChildren,
             "https://law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1034516085"
         )
+
         bindLegalLink(
             screen,
             R.id.legalLinkSensitive,
             "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1029335227"
         )
+
         bindLegalLink(
             screen,
             R.id.legalLinkDisposal,
             "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1034516739"
         )
+
         bindLegalLink(
             screen,
             R.id.legalLinkConsent,
             "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=283839"
         )
+
         bindLegalLink(
             screen,
             R.id.legalLinkSecurity,
@@ -804,7 +829,7 @@ class MainActivity : ComponentActivity() {
     /** 조문 안내 항목을 눌렀을 때 국가법령정보센터의 해당 조문을 외부 브라우저로 엶 */
     private fun bindLegalLink(screen: View, viewId: Int, url: String) {
         screen.findViewById<TextView>(viewId).setOnClickListener {
-            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+            startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
         }
     }
 
@@ -877,8 +902,8 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        change.isEnabled = false
-        change.alpha = .55f
+        change.isEnabled    = false
+        change.alpha        = .55f
 
         val validate = {
             val pw      = newPassword.text.toString()
@@ -898,18 +923,22 @@ class MainActivity : ComponentActivity() {
                     matchStatus.setText(R.string.password_initial_status)
                     matchStatus.setTextColor(muted)
                 }
+
                 !valid -> {
                     matchStatus.setText(R.string.password_status_invalid)
                     matchStatus.setTextColor(Color.rgb(196, 82, 82))
                 }
+
                 confirm.isEmpty() -> {
                     matchStatus.setText(R.string.password_status_confirm_needed)
                     matchStatus.setTextColor(muted)
                 }
+
                 matches -> {
                     matchStatus.setText(R.string.password_status_match)
                     matchStatus.setTextColor(Color.rgb(22, 139, 117))
                 }
+
                 else -> {
                     matchStatus.setText(R.string.password_status_mismatch)
                     matchStatus.setTextColor(Color.rgb(196, 82, 82))
@@ -922,6 +951,7 @@ class MainActivity : ComponentActivity() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = validate()
             override fun afterTextChanged(s: Editable?) = Unit
         }
+
         newPassword.addTextChangedListener(watcher)
         confirmPassword.addTextChangedListener(watcher)
     }
@@ -961,6 +991,7 @@ class MainActivity : ComponentActivity() {
         val selectAll = screen.findViewById<CheckBox>(R.id.selectAllCustomers)
         val updateSelectAllState = {
             val visibleIds = customerDb.search(listQuery).map(Customer::id)
+
             selectAll.setOnCheckedChangeListener(null)
             selectAll.isChecked = visibleIds.isNotEmpty() &&
                 visibleIds.all(selectedCustomerIds::contains)
@@ -1010,6 +1041,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+
         // 검색창 입력 즉시 목록을 갱신
         search.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -1071,6 +1103,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /** 전면 카메라 프리뷰와 고객 입력 필드를 준비하고 신규 등록 또는 수정 내용을 저장합니다. */
+    @SuppressLint("ThreadConstraint")
     private fun renderCustomerForm(customer: Customer?) {
         capturedBitmap = null
 
@@ -1094,11 +1127,12 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        val screen = inflatePageContent(R.layout.screen_customer_form_content, content)
-        val photoLabel = screen.findViewById<TextView>(R.id.customerPhotoLabel)
+        val screen      = inflatePageContent(R.layout.screen_customer_form_content, content)
+        val photoLabel  = screen.findViewById<TextView>(R.id.customerPhotoLabel)
         val captured    = screen.findViewById<ImageView>(R.id.customerPhoto).apply {
-            background = roundRect(Color.rgb(24, 36, 48), 12)
+            background  = roundRect(Color.rgb(24, 36, 48), 12)
         }
+
         val photoPlaceholder = screen.findViewById<TextView>(R.id.customerPhotoPlaceholder)
 
         customerPhotoImageView = captured
@@ -1119,6 +1153,7 @@ class MainActivity : ComponentActivity() {
             } else {
                 R.string.customer_capture_new_button
             }
+
             text = getString(captureButtonText)
 
             setOnClickListener {
@@ -1562,6 +1597,7 @@ class MainActivity : ComponentActivity() {
         message: CharSequence,
         positiveText: CharSequence,
         negativeText: CharSequence? = null,
+        compact: Boolean = false,
         onPositive: () -> Unit,
         onNegative: () -> Unit = {}
     ) {
@@ -1571,7 +1607,34 @@ class MainActivity : ComponentActivity() {
 
         val dialogView = layoutInflater.inflate(R.layout.dialog_card_alert, null, false)
         dialogView.findViewById<TextView>(R.id.cardAlertTitle).text = title
-        dialogView.findViewById<TextView>(R.id.cardAlertMessage).text = message
+        dialogView.findViewById<TextView>(R.id.cardAlertMessage).apply {
+            text = message
+            visibility = if (message.isEmpty()) View.GONE else View.VISIBLE
+        }
+
+        if (compact) {
+            dialogView.setPadding(dp(22), dp(22), dp(22), dp(20))
+            dialogView.findViewById<View>(R.id.cardAlertIcon).apply {
+                layoutParams = layoutParams.apply {
+                    width = dp(56)
+                    height = dp(56)
+                }
+            }
+            dialogView.findViewById<TextView>(R.id.cardAlertTitle).apply {
+                textSize = 20f
+                (layoutParams as? LinearLayout.LayoutParams)?.let { params ->
+                    params.topMargin = dp(14)
+                    layoutParams = params
+                }
+            }
+            dialogView.findViewById<View>(R.id.cardAlertButtons).apply {
+                (layoutParams as? LinearLayout.LayoutParams)?.let { params ->
+                    params.height = dp(50)
+                    params.topMargin = dp(20)
+                    layoutParams = params
+                }
+            }
+        }
 
         val positiveButton = dialogView.findViewById<Button>(R.id.cardAlertPositive)
         val negativeButton = dialogView.findViewById<Button>(R.id.cardAlertNegative)
@@ -1610,9 +1673,11 @@ class MainActivity : ComponentActivity() {
         dialog.show()
         dialog.window?.apply {
             setBackgroundDrawableResource(android.R.color.transparent)
-            val horizontalMargin = (32 * resources.displayMetrics.density).toInt()
+            val screenWidth = resources.displayMetrics.widthPixels
+            val horizontalMargin = dp(32)
+            val maxWidth = if (compact) dp(340) else screenWidth
             setLayout(
-                (resources.displayMetrics.widthPixels - horizontalMargin).coerceAtLeast(0),
+                (screenWidth - horizontalMargin).coerceAtLeast(0).coerceAtMost(maxWidth),
                 android.view.WindowManager.LayoutParams.WRAP_CONTENT
             )
         }
@@ -1973,6 +2038,7 @@ class MainActivity : ComponentActivity() {
                 message         = "", //getString(R.string.exit_message),
                 positiveText    = getString(R.string.exit_button),
                 negativeText    = getString(R.string.cancel),
+                compact         = true,
                 onPositive      = {
                     prefs.edit { putBoolean(KEY_LOGGED_IN, false) }
                     finishAffinity()

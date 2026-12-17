@@ -1,4 +1,4 @@
-package com.aist.safevehicle
+package com.alpaco.safevehicle
 
 import android.app.Activity
 import android.content.Context
@@ -35,10 +35,10 @@ class LoginActivity : Activity() {
         private const val INITIAL_ACCOUNT_MIGRATED = "initial_account_migrated_v1"
 
         /** 앱 첫 실행에 제공할 기본 아이디 */
-        private const val INITIAL_ID = "aist2026"
+        private const val INITIAL_ID = "alpaco2027"
 
         /** 앱 첫 실행에 제공할 기본 비밀번호 */
-        private const val INITIAL_PASSWORD = "Aist2026#!"
+        private const val INITIAL_PASSWORD = "Alpaco2027#"
     }
 
     /** 계정 아이디와 비밀번호 해시를 저장하는 앱 전용 설정 저장소 */

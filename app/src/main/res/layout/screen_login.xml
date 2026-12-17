@@ -140,13 +140,13 @@
     </ScrollView>
 
     <ImageView
-        android:layout_width="160dp"
-        android:layout_height="23dp"
+        android:layout_width="129dp"
+        android:layout_height="45dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="8dp"
         android:layout_marginBottom="50dp"
         android:adjustViewBounds="true"
         android:contentDescription="@string/brand_logo_description"
         android:scaleType="fitCenter"
-        android:src="@drawable/aisofttech_logo" />
+        android:src="@drawable/alpaco_logo" />
 </LinearLayout>

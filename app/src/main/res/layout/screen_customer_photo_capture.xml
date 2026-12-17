@@ -79,7 +79,7 @@
                 android:background="@drawable/bg_customer_capture_face_guide"
                 android:importantForAccessibility="no" />
 
-            <com.aist.safevehicle.FaceCaptureProgressView
+            <com.alpaco.safevehicle.FaceCaptureProgressView
                 android:id="@+id/captureProgressRing"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
