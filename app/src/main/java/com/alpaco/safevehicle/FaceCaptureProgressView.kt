@@ -57,12 +57,12 @@ class FaceCaptureProgressView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
-        val inset = strokeWidth / 2f + 1f
-        val diameter = min(width, height).toFloat()
-        val left = (width - diameter) / 2f + inset
-        val top = (height - diameter) / 2f + inset
-        val right = (width + diameter) / 2f - inset
-        val bottom = (height + diameter) / 2f - inset
+        val inset       = strokeWidth / 2f + 1f
+        val diameter    = min(width, height).toFloat()
+        val left        = (width - diameter) / 2f + inset
+        val top         = (height - diameter) / 2f + inset
+        val right       = (width + diameter) / 2f - inset
+        val bottom      = (height + diameter) / 2f - inset
         ringBounds.set(left, top, right, bottom)
 
         canvas.drawArc(ringBounds, 0f, 360f, false, trackPaint)

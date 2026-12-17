@@ -1,5 +1,6 @@
 package com.alpaco.safevehicle
 
+import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
@@ -215,6 +216,7 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
                 faceProgressRing?.setProgress(
                     calculateAlignmentProgress(bounds, frame.width, frame.height, stablePreviewFaceFrames)
                 )
+
                 if (isStable) {
                     automaticCaptureTriggered = true
                     faceProgressRing?.setProgress(1f)
@@ -312,7 +314,7 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
         if (previous == null) {
             stablePreviewFaceFrames = 1
         } else {
-            val overlap = Rect(bounds).apply { intersect(previous) }
+            val overlap     = Rect(bounds).apply { intersect(previous) }
             val overlapArea = overlap.width().coerceAtLeast(0) * overlap.height().coerceAtLeast(0)
             val smallerArea = minOf(
                 bounds.width() * bounds.height(),
@@ -413,16 +415,18 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
 
     /** 얼굴 중심을 기준으로 여백을 둔 정사각형 사진을 잘라 식별용 사진으로 사용 */
     private fun cropAroundFace(bitmap: Bitmap, faceBounds: Rect): Bitmap {
-        val faceDimension = maxOf(faceBounds.width(), faceBounds.height())
+        val faceDimension   = maxOf(faceBounds.width(), faceBounds.height())
         val desiredCropSize = (faceDimension * 1.7f).toInt()
-        val cropSize = desiredCropSize.coerceAtMost(minOf(bitmap.width, bitmap.height))
-        val cropLeft = (faceBounds.centerX() - cropSize / 2).coerceIn(0, bitmap.width - cropSize)
-        val cropTop = (faceBounds.centerY() - cropSize / 2).coerceIn(0, bitmap.height - cropSize)
+
+        val cropSize    = desiredCropSize.coerceAtMost(minOf(bitmap.width, bitmap.height))
+        val cropLeft    = (faceBounds.centerX() - cropSize / 2).coerceIn(0, bitmap.width - cropSize)
+        val cropTop     = (faceBounds.centerY() - cropSize / 2).coerceIn(0, bitmap.height - cropSize)
 
         return Bitmap.createBitmap(bitmap, cropLeft, cropTop, cropSize, cropSize)
     }
 
     /** 확인된 얼굴 사진을 임시 JPEG로 저장하고 신규 등록 화면에 파일 경로를 반환 */
+    @SuppressLint("ThreadConstraint")
     private fun returnPhotoToForm(bitmap: Bitmap) {
         val output = File(cacheDir, "customer-face-${System.currentTimeMillis()}.jpg")
         val saved = runCatching {

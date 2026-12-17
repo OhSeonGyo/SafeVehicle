@@ -215,9 +215,9 @@ class PhoneCameraPreview(
 
     /** 미리보기 프레임 대신 카메라 센서의 JPEG 원본을 촬영해 호출자에게 전달 */
     fun captureJpeg(onCaptured: (ByteArray?) -> Unit) {
-        val activeCamera = camera
-        val activeSession = session
-        val photoReader = jpegImageReader
+        val activeCamera    = camera
+        val activeSession   = session
+        val photoReader     = jpegImageReader
         val requestTemplate = previewRequest
 
         if (faceDetectionEnabled || activeCamera == null || activeSession == null ||
@@ -322,8 +322,8 @@ class PhoneCameraPreview(
     /** 승하차 모드 선택 시 멈춘 영상과 이전 얼굴 추적을 초기화하고 새 프레임 분석을 시작 */
     fun resetPreviewForActionSelection() {
         faceAnalysisGeneration += 1
-        isFaceCapturePaused = false
-        waitingForFaceToLeave = false
+        isFaceCapturePaused     = false
+        waitingForFaceToLeave   = false
         consecutiveEmptyFaceFrames = 0
         isShowingFaceNeedsClear = false
         ignoreFacesUntilElapsedRealtime = SystemClock.elapsedRealtime() + 350L
@@ -380,6 +380,7 @@ class PhoneCameraPreview(
 
                     isCameraOpening = false
                     camera = device
+
                     createPreview(device)
                 }
 
@@ -463,8 +464,8 @@ class PhoneCameraPreview(
                 ).also { jpegImageReader = it }
 
                 photoReader.setOnImageAvailableListener({ source ->
-                    val image = source.acquireLatestImage() ?: return@setOnImageAvailableListener
-                    val jpeg = image.use { capturedImage ->
+                    val image   = source.acquireLatestImage() ?: return@setOnImageAvailableListener
+                    val jpeg    = image.use { capturedImage ->
                         val buffer = capturedImage.planes.firstOrNull()?.buffer
                             ?: return@use null
                         ByteArray(buffer.remaining()).also(buffer::get)
@@ -525,7 +526,7 @@ class PhoneCameraPreview(
 
         // ML Kit processes the Image asynchronously and may invalidate the Image before its
         // success callback runs, so read all frame metadata while the Image is still open.
-        val frameWidth = frame.width
+        val frameWidth  = frame.width
         val frameHeight = frame.height
         val rotationDegrees = frameRotationDegrees()
         val input = try {

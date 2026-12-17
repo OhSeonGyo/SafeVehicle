@@ -14,6 +14,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -57,6 +58,9 @@ class LoginActivity : Activity() {
             isAppearanceLightNavigationBars = true
         }
 
+        val scrollView = root.findViewById<ScrollView>(R.id.loginScroll)
+        val login = root.findViewById<Button>(R.id.loginButton)
+
         val basePadding = intArrayOf(
             root.paddingLeft,
             root.paddingTop,
@@ -68,12 +72,32 @@ class LoginActivity : Activity() {
             val systemBars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
+
+            val imeVisible  = insets.isVisible(WindowInsetsCompat.Type.ime())
+            val imeBottom   = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+
             view.setPadding(
                 basePadding[0] + systemBars.left,
                 basePadding[1] + systemBars.top,
                 basePadding[2] + systemBars.right,
-                basePadding[3] + systemBars.bottom
+                basePadding[3] + maxOf(systemBars.bottom, imeBottom)
             )
+
+            if (imeVisible && root.findViewById<EditText>(R.id.loginPassword).hasFocus()) {
+                scrollView.post {
+                    val buttonBottom    = login.bottom
+                    val visibleBottom   = scrollView.scrollY + scrollView.height
+
+                    if (buttonBottom > visibleBottom) {
+                        val bottomGap = (16 * resources.displayMetrics.density).toInt()
+
+                        scrollView.smoothScrollTo(
+                            0,
+                            buttonBottom - scrollView.height + bottomGap
+                        )
+                    }
+                }
+            }
             insets
         }
 
@@ -110,9 +134,8 @@ class LoginActivity : Activity() {
             password.setText(INITIAL_PASSWORD)
         }
 
-        val eye = root.findViewById<ImageButton>(R.id.loginPasswordEye)
-        val error = root.findViewById<TextView>(R.id.loginError)
-        val login = root.findViewById<Button>(R.id.loginButton)
+        val eye     = root.findViewById<ImageButton>(R.id.loginPasswordEye)
+        val error   = root.findViewById<TextView>(R.id.loginError)
 
         eye.setOnClickListener {
             val show = password.transformationMethod is PasswordTransformationMethod
@@ -179,8 +202,8 @@ class LoginActivity : Activity() {
                 error.setText(R.string.login_error_password)
 
             else -> {
-                val savedId = prefs.getString("account_id", null)
-                val savedHash = prefs.getString("password_hash", null)
+                val savedId     = prefs.getString("account_id", null)
+                val savedHash   = prefs.getString("password_hash", null)
 
                 if (savedId == null || savedHash == null) {
                     saveAccount(id, password)
@@ -243,10 +266,10 @@ class LoginActivity : Activity() {
                 "password_salt",
                 salt
             )
-                .putString(
+            .putString(
                     "password_hash",
                     passwordHash(salt, password)
-                )
+            )
         }
     }
 

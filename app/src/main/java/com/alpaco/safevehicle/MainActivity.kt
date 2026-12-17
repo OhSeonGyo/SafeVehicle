@@ -210,10 +210,13 @@ class MainActivity : ComponentActivity() {
 
             capturedBitmap = bitmap
             customerPhotoImageView?.setImageBitmap(bitmap)
+
             customerPhotoImageView?.visibility = View.VISIBLE
             customerPhotoPlaceholderView?.visibility = View.GONE
+
             customerPhotoLabelView?.setText(R.string.customer_photo_captured)
             customerPhotoLabelView?.visibility = View.VISIBLE
+
             showCardNotification(R.string.customer_toast_photo_captured)
         }
 
@@ -323,6 +326,7 @@ class MainActivity : ComponentActivity() {
             val systemBars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
+
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             view.setPadding(
                 baseLeft    + systemBars.left,
@@ -332,6 +336,7 @@ class MainActivity : ComponentActivity() {
             )
             insets
         }
+
         ViewCompat.requestApplyInsets(root)
     }
 
@@ -388,8 +393,8 @@ class MainActivity : ComponentActivity() {
 
         root.findViewById<View>(R.id.settingsButton).setOnClickListener { renderSettings() }
 
-        val cameraContainer = root.findViewById<FrameLayout>(R.id.cameraContainer)
-        val cameraPermission = checkSelfPermission(Manifest.permission.CAMERA) ==
+        val cameraContainer     = root.findViewById<FrameLayout>(R.id.cameraContainer)
+        val cameraPermission    = checkSelfPermission(Manifest.permission.CAMERA) ==
             PackageManager.PERMISSION_GRANTED
 
         if (cameraPermission) {
@@ -415,13 +420,13 @@ class MainActivity : ComponentActivity() {
             }
 
             val cameraStatusLabel = TextView(this).apply {
-                text = getString(R.string.camera_status_preparing)
-                textSize = 13f
-                maxLines = 2
+                text        = getString(R.string.camera_status_preparing)
+                textSize    = 13f
+                maxLines    = 2
                 isSingleLine = false
-                ellipsize = android.text.TextUtils.TruncateAt.END
-                maxWidth = dp(320)
-                gravity = Gravity.CENTER
+                ellipsize   = android.text.TextUtils.TruncateAt.END
+                maxWidth    = dp(320)
+                gravity     = Gravity.CENTER
                 setTextColor(Color.WHITE)
                 setPadding(dp(14), dp(7), dp(14), dp(7))
                 setBackgroundResource(R.drawable.bg_camera_status_badge)
@@ -665,10 +670,10 @@ class MainActivity : ComponentActivity() {
 
     /** 수동 조정 화면과 현재 탑승·하차 수, 조정 방향별 버튼 상태를 갱신 */
     private fun updateManualAdjustmentViews() {
-        val boarding = prefs.getInt(KEY_BOARDING_COUNT, 0).coerceAtLeast(0)
-        val totalBoarding = prefs.getInt(KEY_TOTAL_BOARDING_COUNT, boarding)
+        val boarding        = prefs.getInt(KEY_BOARDING_COUNT, 0).coerceAtLeast(0)
+        val totalBoarding   = prefs.getInt(KEY_TOTAL_BOARDING_COUNT, boarding)
             .coerceAtLeast(boarding)
-        val alighting = prefs.getInt(KEY_ALIGHTING_COUNT, 0).coerceIn(0, totalBoarding)
+        val alighting       = prefs.getInt(KEY_ALIGHTING_COUNT, 0).coerceIn(0, totalBoarding)
 
         manualAdjustmentBoardingCount?.text = getString(R.string.count_format, boarding)
         manualAdjustmentAlightingCount?.text = getString(R.string.count_format, alighting)
@@ -847,7 +852,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** 현재 상호명을 입력란에 채우고 변경 값을 검증해 로컬 설정에 저장합니다. */
+    /** 현재 상호명을 입력란에 채우고 변경 값을 검증해 로컬 설정에 저장 */
     private fun renderOrgEditor() {
         val content = setPage("org", getString(R.string.org_screen_title)) { renderSettings() }
         val screen = inflatePageContent(R.layout.screen_org_content, content)
@@ -1102,7 +1107,7 @@ class MainActivity : ComponentActivity() {
         return row
     }
 
-    /** 전면 카메라 프리뷰와 고객 입력 필드를 준비하고 신규 등록 또는 수정 내용을 저장합니다. */
+    /** 전면 카메라 프리뷰와 고객 입력 필드를 준비하고 신규 등록 또는 수정 내용을 저장 */
     @SuppressLint("ThreadConstraint")
     private fun renderCustomerForm(customer: Customer?) {
         capturedBitmap = null
@@ -1228,8 +1233,9 @@ class MainActivity : ComponentActivity() {
             text = getString(saveButtonText)
 
             setOnClickListener {
-                val studentName = student.text.toString().trim()
-                val guardianName = guardian.text.toString().trim()
+                val studentName     = student.text.toString().trim()
+                val guardianName    = guardian.text.toString().trim()
+
                 val digits = phone.text.toString().filter(Char::isDigit)
 
                 when {
@@ -1289,7 +1295,7 @@ class MainActivity : ComponentActivity() {
         editingCustomerId = customer.id
 
         val content = setPage("customerDetail", getString(R.string.customer_detail_title)) { renderCustomerList() }
-        val screen = inflatePageContent(R.layout.screen_customer_detail_content, content)
+        val screen  = inflatePageContent(R.layout.screen_customer_detail_content, content)
 
         screen.findViewById<ImageView>(R.id.detailCustomerPhoto).apply {
             if (File(customer.facePath).exists()) {
@@ -1418,9 +1424,9 @@ class MainActivity : ComponentActivity() {
 
     /** 수동 조정 버튼에 시스템 elevation 그림자가 겹쳐 모서리를 잘라 보이게 하는 현상을 방지 */
     private fun Button.disableSystemButtonShadow() {
-        stateListAnimator = null
-        elevation = 0f
-        translationZ = 0f
+        stateListAnimator   = null
+        elevation           = 0f
+        translationZ        = 0f
     }
 
     /** 동적으로 삽입한 뷰에 dp 단위 여백을 적용해 반환 */
@@ -1446,6 +1452,7 @@ class MainActivity : ComponentActivity() {
         }
 
         activePassengerAction = action
+
         if (resetPreview) {
             detectedFaceBitmap = null
             cameraPreview?.resetPreviewForActionSelection()
@@ -1620,24 +1627,28 @@ class MainActivity : ComponentActivity() {
                     height = dp(56)
                 }
             }
+
             dialogView.findViewById<TextView>(R.id.cardAlertTitle).apply {
                 textSize = 20f
+
                 (layoutParams as? LinearLayout.LayoutParams)?.let { params ->
                     params.topMargin = dp(14)
                     layoutParams = params
                 }
             }
+
             dialogView.findViewById<View>(R.id.cardAlertButtons).apply {
                 (layoutParams as? LinearLayout.LayoutParams)?.let { params ->
-                    params.height = dp(50)
-                    params.topMargin = dp(20)
-                    layoutParams = params
+                    params.height       = dp(50)
+                    params.topMargin    = dp(20)
+                    layoutParams        = params
                 }
             }
         }
 
         val positiveButton = dialogView.findViewById<Button>(R.id.cardAlertPositive)
         val negativeButton = dialogView.findViewById<Button>(R.id.cardAlertNegative)
+
         positiveButton.text = positiveText
 
         if (negativeText == null) {
@@ -1673,9 +1684,11 @@ class MainActivity : ComponentActivity() {
         dialog.show()
         dialog.window?.apply {
             setBackgroundDrawableResource(android.R.color.transparent)
+
             val screenWidth = resources.displayMetrics.widthPixels
             val horizontalMargin = dp(32)
             val maxWidth = if (compact) dp(340) else screenWidth
+
             setLayout(
                 (screenWidth - horizontalMargin).coerceAtLeast(0).coerceAtMost(maxWidth),
                 android.view.WindowManager.LayoutParams.WRAP_CONTENT
@@ -1779,6 +1792,7 @@ class MainActivity : ComponentActivity() {
                 AlertChime.ALIGHTING_RECORDED -> KEY_SOUND_PASSENGER_RECORDED
                 AlertChime.ALIGHTING_COMPLETED -> KEY_SOUND_ALIGHTING_COMPLETED
             }
+
             if (!prefs.getBoolean(preferenceKey, true)) continue
 
             val soundResource = when (chime) {
@@ -1787,10 +1801,12 @@ class MainActivity : ComponentActivity() {
                 AlertChime.ALIGHTING_RECORDED -> R.raw.alighting_recorded
                 AlertChime.ALIGHTING_COMPLETED -> R.raw.alighting_completed
             }
+
             val audioAttributes = AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build()
+
             val mediaPlayer = runCatching {
                 MediaPlayer.create(this, soundResource, audioAttributes, 0)
             }.onFailure {
@@ -1799,11 +1815,13 @@ class MainActivity : ComponentActivity() {
 
             alertMediaPlayer = mediaPlayer
             mediaPlayer.setVolume(1f, 1f)
+
             val finishPlayer: (MediaPlayer) -> Unit = { finishedPlayer ->
                 if (alertMediaPlayer === finishedPlayer) alertMediaPlayer = null
                 runCatching { finishedPlayer.release() }
                 notificationHandler.post { playNextAlertChime() }
             }
+
             mediaPlayer.setOnCompletionListener(finishPlayer)
             mediaPlayer.setOnErrorListener { failedPlayer, what, extra ->
                 android.util.Log.e("MainActivity", "알림음 재생 실패: $chime ($what/$extra)")
@@ -1857,7 +1875,9 @@ class MainActivity : ComponentActivity() {
         val dialog = AlertDialog.Builder(this)
             .setView(dialogView)
             .create()
+
         faceActionDialog = dialog
+
         dialog.setOnDismissListener { faceActionDialog = null }
         dialog.setOnCancelListener {
             if (activePassengerAction == null) {
@@ -1993,6 +2013,7 @@ class MainActivity : ComponentActivity() {
         val spec = PBEKeySpec(password.toCharArray(), saltBytes, 120_000, 256)
         val factory = runCatching { SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256") }
             .getOrElse { SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1") }
+
         return try {
             factory.generateSecret(spec).encoded.joinToString("") { "%02x".format(it) }
         } finally {

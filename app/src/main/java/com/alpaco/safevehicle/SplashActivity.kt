@@ -67,8 +67,8 @@ class SplashActivity : Activity() {
             )
             insets
         }
-        ViewCompat.requestApplyInsets(root)
 
+        ViewCompat.requestApplyInsets(root)
         handler.postDelayed(route, 800)
     }
 
