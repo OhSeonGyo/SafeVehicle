@@ -10,7 +10,9 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 import kotlin.math.min
 
-/** 얼굴이 가이드 안에 정렬되고 안정적으로 유지되는 정도를 원형 진행 링으로 표시 */
+/**
+ *  얼굴이 가이드 안에 정렬되고 안정적으로 유지되는 정도를 원형 진행 링으로 표시
+ **/
 class FaceCaptureProgressView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
@@ -23,6 +25,7 @@ class FaceCaptureProgressView @JvmOverloads constructor(
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xE6FFFFFF.toInt()
         style = Paint.Style.STROKE
+
         strokeWidth = this@FaceCaptureProgressView.strokeWidth
         strokeCap = Paint.Cap.ROUND
     }
@@ -30,6 +33,7 @@ class FaceCaptureProgressView @JvmOverloads constructor(
     private val progressPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFF16A6A1.toInt()
         style = Paint.Style.STROKE
+
         strokeWidth = this@FaceCaptureProgressView.strokeWidth
         strokeCap = Paint.Cap.ROUND
     }
@@ -37,14 +41,17 @@ class FaceCaptureProgressView @JvmOverloads constructor(
     /** 새 진행률을 부드럽게 반영해 링의 채워진 정도를 갱신 */
     fun setProgress(value: Float) {
         val target = value.coerceIn(0f, 1f)
+
         if (kotlin.math.abs(target - progress) < 0.015f) {
             return
         }
 
         animator?.cancel()
+
         animator = ValueAnimator.ofFloat(progress, target).apply {
-            duration = 180L
-            interpolator = DecelerateInterpolator()
+            duration        = 180L
+            interpolator    = DecelerateInterpolator()
+
             addUpdateListener {
                 progress = it.animatedValue as Float
                 invalidate()
@@ -63,9 +70,11 @@ class FaceCaptureProgressView @JvmOverloads constructor(
         val top         = (height - diameter) / 2f + inset
         val right       = (width + diameter) / 2f - inset
         val bottom      = (height + diameter) / 2f - inset
+
         ringBounds.set(left, top, right, bottom)
 
         canvas.drawArc(ringBounds, 0f, 360f, false, trackPaint)
+
         if (progress > 0f) {
             canvas.drawArc(ringBounds, -90f, progress * 360f, false, progressPaint)
         }
@@ -75,6 +84,7 @@ class FaceCaptureProgressView @JvmOverloads constructor(
     override fun onDetachedFromWindow() {
         animator?.cancel()
         animator = null
+
         super.onDetachedFromWindow()
     }
 }

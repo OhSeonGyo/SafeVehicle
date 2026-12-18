@@ -18,6 +18,7 @@ import android.os.Handler
 import android.os.Looper
 import android.text.Editable
 import android.text.InputFilter
+import android.text.TextUtils
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.View
@@ -45,6 +46,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.util.ArrayDeque
 import java.util.HashSet
+import java.util.UUID
 import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
@@ -116,7 +118,7 @@ class MainActivity : ComponentActivity() {
         /** 기존 설치에서 사용하던 상호명 기본값을 한 번만 정리했는지 기록 */
         private const val KEY_ORGANIZATION_DEFAULT_MIGRATION = "organization_default_migration_v1"
 
-        /** 새 로그인마다 운행 중 탑승·하차 인원을 0명으로 시작 */
+        /** 새 운행을 선택하거나 시작 시 탑승 인원이 없을 때 승하차 기록을 초기화 */
         fun resetPassengerCounters(context: android.content.Context) {
             context.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
                 .edit(commit = true) {
@@ -149,20 +151,23 @@ class MainActivity : ComponentActivity() {
     private var customerPhotoPlaceholderView: TextView? = null
     private var selectedCustomerIds = mutableSetOf<Long>()
     private var listQuery = ""
-    private var editingCustomerId: Long? = null
+    private var editingCustomerId: Long?        = null
+    /** 홈의 미등록 얼굴 안내에서 시작한 등록 흐름은 고객 목록에서 뒤로 가면 홈으로 복귀한다. */
+    private var returnHomeAfterUnregisteredRegistration = false
     private var boardingCountLabel: TextView?   = null
     private var alightingCountLabel: TextView?  = null
     private var boardingActionButton: Button?   = null
     private var alightingActionButton: Button?  = null
     private var manualAdjustmentAction = PassengerAction.BOARDING
-    private var manualAdjustmentBoardingCount: TextView? = null
-    private var manualAdjustmentAlightingCount: TextView? = null
-    private var manualAdjustmentActionTitle: TextView?  = null
-    private var manualAdjustmentDecreaseButton: Button? = null
-    private var manualAdjustmentIncreaseButton: Button? = null
+    private var manualAdjustmentBoardingCount: TextView?    = null
+    private var manualAdjustmentAlightingCount: TextView?   = null
+    private var manualAdjustmentActionTitle: TextView?      = null
+    private var manualAdjustmentDecreaseButton: Button?     = null
+    private var manualAdjustmentIncreaseButton: Button?     = null
     private var detectedFaceBitmap: Bitmap?     = null
    private var faceActionDialog: AlertDialog?   = null
     private var isAuthenticatingPassenger       = false
+    private var isExitingApp                    = false
     private var pendingUnregisteredRegistrationPhoto: Bitmap? = null
 
     private var activeNotificationView: View?   = null
@@ -170,6 +175,8 @@ class MainActivity : ComponentActivity() {
     private var alertMediaPlayer: MediaPlayer?  = null
     private val pendingAlertChimes = ArrayDeque<AlertChime>()
     private var activePassengerAction: PassengerAction? = null
+    private var shouldOfferTripRecovery = false
+    private var isTripRecoveryPromptShowing = false
     private val notificationHandler = Handler(Looper.getMainLooper())
 
     private lateinit var cameraPermissionLauncher: ActivityResultLauncher<String>
@@ -187,10 +194,6 @@ class MainActivity : ComponentActivity() {
         migrateDefaultOrganizationName()
         initializePassengerCounters()
         migratePassengerCountersToCurrentOnboardCount()
-
-        if (intent.getBooleanExtra(EXTRA_NEW_LOGIN, false)) {
-            resetPassengerCounters(this)
-        }
 
         cameraPermissionLauncher = registerForActivityResult(
             ActivityResultContracts.RequestPermission()
@@ -224,8 +227,8 @@ class MainActivity : ComponentActivity() {
                 CustomerPhotoCaptureActivity.EXTRA_PHOTO_PATH
             ) ?: return@registerForActivityResult
 
-            val photoFile = File(photoPath)
-            val bitmap = BitmapFactory.decodeFile(photoPath)
+            val photoFile   = File(photoPath)
+            val bitmap      = BitmapFactory.decodeFile(photoPath)
 
             photoFile.delete()
 
@@ -259,6 +262,22 @@ class MainActivity : ComponentActivity() {
             return
         }
 
+        if (savedInstanceState == null) {
+            val onboardCount = prefs.getInt(KEY_BOARDING_COUNT, 0).coerceAtLeast(0)
+            if (onboardCount > 0) {
+                shouldOfferTripRecovery = true
+                SafeVehicleLog.info(
+                    "[PASSENGER][TRIP_RECOVERY][AVAILABLE] onboard=$onboardCount " +
+                        "alighted=${prefs.getInt(KEY_ALIGHTING_COUNT, 0).coerceAtLeast(0)}"
+                )
+            } else {
+                resetPassengerCounters(this)
+                SafeVehicleLog.info(
+                    "[PASSENGER][COUNTERS][RESET] reason=no_onboard_passengers_at_start"
+                )
+            }
+        }
+
         lifecycleScope.launch {
             runCatching { kiiAuth.initialize() }
                 .onFailure { error ->
@@ -267,7 +286,7 @@ class MainActivity : ComponentActivity() {
                             "cause=${SafeVehicleLog.summarize(error)}"
                     )
 
-                    if (!isFinishing && !isDestroyed) {
+                    if (!isExitingApp && !isFinishing && !isDestroyed) {
                         showToast(
                             getString(R.string.kii_activity_init_failure_toast),
                             Toast.LENGTH_LONG,
@@ -278,6 +297,53 @@ class MainActivity : ComponentActivity() {
         }
 
         renderMain()
+        if (shouldOfferTripRecovery) {
+            shouldOfferTripRecovery = false
+            showTripRecoveryPrompt()
+        }
+    }
+
+    /** 앱 재실행 시 남은 탑승 기록을 이어갈지 새 운행으로 초기화할지 묻는다. */
+    private fun showTripRecoveryPrompt() {
+        val onboardCount = prefs.getInt(KEY_BOARDING_COUNT, 0).coerceAtLeast(0)
+        val alightedCount = prefs.getInt(KEY_ALIGHTING_COUNT, 0).coerceAtLeast(0)
+        isTripRecoveryPromptShowing = true
+
+        showCardAlertDialog(
+            title = getString(R.string.passenger_trip_recovery_title),
+            message = getString(
+                R.string.passenger_trip_recovery_message,
+                onboardCount,
+                alightedCount
+            ),
+            positiveText = getString(R.string.passenger_trip_continue),
+            negativeText = getString(R.string.passenger_trip_new),
+            cancelable = false,
+            onPositive = {
+                isTripRecoveryPromptShowing = false
+                cameraPreview?.resumeFaceDetection(
+                    waitForFaceToLeave = false,
+                    cooldownAfterResumeMs = 350L
+                )
+                SafeVehicleLog.info(
+                    "[PASSENGER][TRIP_RECOVERY][CONTINUE] onboard=$onboardCount " +
+                        "alighted=$alightedCount"
+                )
+            },
+            onNegative = {
+                isTripRecoveryPromptShowing = false
+                resetPassengerCounters(this)
+                updateCounterViews(0, 0)
+                cameraPreview?.resumeFaceDetection(
+                    waitForFaceToLeave = false,
+                    cooldownAfterResumeMs = 350L
+                )
+                SafeVehicleLog.info(
+                    "[PASSENGER][TRIP_RECOVERY][NEW_TRIP] previousOnboard=$onboardCount " +
+                        "previousAlighted=$alightedCount"
+                )
+            }
+        )
     }
 
     /** 새 설치 후 첫 메인 실행에서만 탑승·하차 수를 0으로 초기화 */
@@ -341,6 +407,7 @@ class MainActivity : ComponentActivity() {
             } else {
                 View.VISIBLE
             }
+
             setOnClickListener { back?.invoke() }
         }
 
@@ -410,6 +477,7 @@ class MainActivity : ComponentActivity() {
             if (savedName in oldDefaultNames) {
                 remove("organization")
             }
+
             putBoolean(KEY_ORGANIZATION_DEFAULT_MIGRATION, true)
         }
     }
@@ -466,13 +534,13 @@ class MainActivity : ComponentActivity() {
             }
 
             val cameraStatusLabel = TextView(this).apply {
-                text        = getString(R.string.camera_status_preparing)
-                textSize    = 13f
-                maxLines    = 2
-                isSingleLine = false
-                ellipsize   = android.text.TextUtils.TruncateAt.END
-                maxWidth    = dp(320)
-                gravity     = Gravity.CENTER
+                text            = getString(R.string.camera_status_preparing)
+                textSize        = 13f
+                maxLines        = 2
+                isSingleLine    = false
+                ellipsize       = TextUtils.TruncateAt.END
+                maxWidth        = dp(320)
+                gravity         = Gravity.CENTER
 
                 setTextColor(Color.WHITE)
                 setPadding(dp(14), dp(7), dp(14), dp(7))
@@ -499,15 +567,19 @@ class MainActivity : ComponentActivity() {
                 }
 
                 onFaceDetected = { bitmap ->
-                    detectedFaceBitmap = bitmap
-                    val action = activePassengerAction
-
-                    if (action == null) {
-                        showFaceActionPrompt()
-                    } else if (!isAuthenticatingPassenger) {
-                        authenticateDetectedPassenger(action, bitmap)
-                    } else {
+                    if (isTripRecoveryPromptShowing) {
                         bitmap.recycle()
+                    } else {
+                        detectedFaceBitmap = bitmap
+                        val action = activePassengerAction
+
+                        if (action == null) {
+                            showFaceActionPrompt()
+                        } else if (!isAuthenticatingPassenger) {
+                            authenticateDetectedPassenger(action, bitmap)
+                        } else {
+                            bitmap.recycle()
+                        }
                     }
                 }
 
@@ -548,8 +620,8 @@ class MainActivity : ComponentActivity() {
             preview.start()
         } else {
             val permissionPanel = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity     = Gravity.CENTER
+                orientation     = LinearLayout.VERTICAL
+                gravity         = Gravity.CENTER
 
                 background = roundRect(Color.rgb(24, 36, 48), 18)
                 setPadding(dp(18), dp(24), dp(18), dp(24))
@@ -639,6 +711,7 @@ class MainActivity : ComponentActivity() {
 
         screen.findViewById<LinearLayout>(R.id.customerMenu).apply {
             background = roundRect(Color.WHITE, 14, Color.rgb(230, 237, 243))
+
             setOnClickListener {
                 selectedCustomerIds.clear()
                 listQuery = ""
@@ -649,6 +722,7 @@ class MainActivity : ComponentActivity() {
 
         screen.findViewById<LinearLayout>(R.id.manualAdjustmentMenu).apply {
             background = roundRect(Color.WHITE, 14, Color.rgb(230, 237, 243))
+
             visibility = if (activePassengerAction == null) View.GONE else View.VISIBLE
             setOnClickListener { renderManualAdjustment() }
         }
@@ -1014,7 +1088,9 @@ class MainActivity : ComponentActivity() {
     /** 고객 DB 검색 결과를 표시하고 검색, 선택 삭제, 전체 삭제, 신규 등록 동작을 연결 */
     private fun renderCustomerList() {
         val content = setPage(
-            "customers", getString(R.string.customer_list_title)) { renderSettings() }
+            "customers", getString(R.string.customer_list_title)) {
+            navigateBackFromCustomerList()
+        }
 
         customerPhotoImageView          = null
         customerPhotoLabelView          = null
@@ -1111,7 +1187,9 @@ class MainActivity : ComponentActivity() {
         })
 
         drawRows()
+
         screen.findViewById<Button>(R.id.addCustomerButton).setOnClickListener {
+            returnHomeAfterUnregisteredRegistration = false
             editingCustomerId   = null
             capturedBitmap      = null
 
@@ -1123,6 +1201,7 @@ class MainActivity : ComponentActivity() {
     @SuppressLint("InflateParams")
     private fun customerRow(customer: Customer, selected: Boolean, onOpen: () -> Unit): View {
         val row = layoutInflater.inflate(R.layout.item_customer, null, false)
+
         val borderColor = if (selected) {
             teal
         } else {
@@ -1179,7 +1258,11 @@ class MainActivity : ComponentActivity() {
 
         val content = setPage("customerForm", pageTitle) {
             if (customer == null) {
-                renderCustomerList()
+                if (returnHomeAfterUnregisteredRegistration) {
+                    navigateBackFromCustomerList()
+                } else {
+                    renderCustomerList()
+                }
             } else {
                 renderCustomerDetail(customer)
             }
@@ -1193,9 +1276,9 @@ class MainActivity : ComponentActivity() {
 
         val photoPlaceholder = screen.findViewById<TextView>(R.id.customerPhotoPlaceholder)
 
-        customerPhotoImageView = captured
-        customerPhotoLabelView = photoLabel
-        customerPhotoPlaceholderView = photoPlaceholder
+        customerPhotoImageView          = captured
+        customerPhotoLabelView          = photoLabel
+        customerPhotoPlaceholderView    = photoPlaceholder
 
         if (customer != null && File(customer.facePath).exists()) {
             captured.setImageURI(android.net.Uri.fromFile(File(customer.facePath)))
@@ -1373,14 +1456,44 @@ class MainActivity : ComponentActivity() {
                                 try {
                                     val photoBytes = File(facePath).readBytes()
 
-                                    val registered = kiiAuth.registerCustomer(
-                                        name = studentName,
-                                        accountId = digits,
-                                        department = guardianName,
-                                        imageBytes = photoBytes
-                                    )
+                                    progressMessage.setText(R.string.customer_register_checking_account_id)
+                                    var registered: RegisteredKiiUser? = null
 
-                                    remoteUser = registered
+                                    // 보호자 전화번호는 가족 간 공유될 수 있으므로, Kii 계정 ID는 탑승자별로 생성한다.
+                                    for (attempt in 1..3) {
+                                        val accountId = UUID.randomUUID().toString().replace("-", "")
+
+                                        if (kiiAuth.checkAccountIdDuplicate(accountId)) {
+                                            SafeVehicleLog.warn(
+                                                "[CUSTOMER][REGISTER][ACCOUNT_ID_COLLISION] " +
+                                                    "attempt=$attempt source=generated_id"
+                                            )
+                                            continue
+                                        }
+
+                                        progressMessage.setText(R.string.customer_register_server_progress)
+                                        try {
+                                            registered = kiiAuth.registerCustomer(
+                                                name = studentName,
+                                                accountId = accountId,
+                                                department = guardianName,
+                                                imageBytes = photoBytes
+                                            )
+                                            break
+                                        } catch (error: KiiDuplicateAccountIdException) {
+                                            if (attempt == 3) throw error
+                                            SafeVehicleLog.warn(
+                                                "[CUSTOMER][REGISTER][ACCOUNT_ID_COLLISION] " +
+                                                    "attempt=$attempt source=registration_response"
+                                            )
+                                        }
+                                    }
+
+                                    val registeredUser = registered
+                                        ?: throw KiiDuplicateAccountIdException(
+                                            getString(R.string.customer_error_account_id_duplicate)
+                                        )
+                                    remoteUser = registeredUser
 
                                     progressMessage.setText(R.string.customer_register_local_progress)
 
@@ -1389,12 +1502,14 @@ class MainActivity : ComponentActivity() {
                                         guardianName,
                                         digits,
                                         facePath,
-                                        registered.user.id,
-                                        registered.user.accountId
+                                        registeredUser.user.id,
+                                        registeredUser.user.accountId
                                     )
 
                                     SafeVehicleLog.info(
-                                        "[CUSTOMER][REGISTER][LOCAL_SAVE_SUCCESS] kiiUserIdPresent=${registered.user.id.isNotBlank()}"
+                                        "[CUSTOMER][REGISTER][LOCAL_SAVE_SUCCESS] " +
+                                            "kiiUserIdPresent=${registeredUser.user.id.isNotBlank()} " +
+                                            "kiiAccountIdPresent=${registeredUser.user.accountId.isNotBlank()}"
                                     )
 
                                     capturedBitmap = null
@@ -1403,6 +1518,7 @@ class MainActivity : ComponentActivity() {
 
                                     SafeVehicleLog.info("[CUSTOMER][REGISTER][RESULT][SUCCESS]")
                                     showToast(successToast, Toast.LENGTH_SHORT, "CUSTOMER_REGISTER_SUCCESS")
+
                                     renderCustomerList()
                                 } catch (error: Exception) {
                                     SafeVehicleLog.error(
@@ -1421,7 +1537,11 @@ class MainActivity : ComponentActivity() {
 
                                     runCatching { File(facePath).delete() }
 
-                                    val failureToast = getString(R.string.customer_register_failure_toast)
+                                    val duplicateAccountId = error is KiiDuplicateAccountIdException
+                                    val failureToast = getString(
+                                        if (duplicateAccountId) R.string.customer_error_account_id_duplicate
+                                        else R.string.customer_register_failure_toast
+                                    )
 
                                     SafeVehicleLog.error(
                                         "[CUSTOMER][REGISTER][RESULT][FAILURE] displayedToast=$failureToast " +
@@ -1460,6 +1580,7 @@ class MainActivity : ComponentActivity() {
 
         if (customer == null) {
             saveButton.isEnabled = false
+
             saveButton.text = getString(R.string.customer_auth_preparing)
 
             SafeVehicleLog.info("[KII][PREPARE][CUSTOMER_FORM][START]")
@@ -1607,6 +1728,7 @@ class MainActivity : ComponentActivity() {
                         SafeVehicleLog.warn(
                             "[CUSTOMER][DELETE][REMOTE_ID_MISSING] customerId=${customer.id} localOnly=true"
                         )
+
                         locallyDeletableIds += customer.id
                     } else {
                         try {
@@ -1808,6 +1930,11 @@ class MainActivity : ComponentActivity() {
     /** 감지 프레임을 JPEG로 인코딩해 Kii의 현재 사용자 우선 얼굴 인증 후 탑승자를 기록. */
     @SuppressLint("ThreadConstraint")
     private fun authenticateDetectedPassenger(action: PassengerAction, bitmap: Bitmap) {
+        if (isExitingApp) {
+            bitmap.recycle()
+            return
+        }
+
         isAuthenticatingPassenger = true
         cameraPreview?.pauseFaceDetection()
 
@@ -1826,6 +1953,10 @@ class MainActivity : ComponentActivity() {
                     imageBytes,
                     if (action == PassengerAction.BOARDING) "BOARDING" else "ALIGHTING"
                 )
+
+                if (isExitingApp) {
+                    return@launch
+                }
 
                 val user            = checkNotNull(login.user)
                 val localCustomer   = customerDb.getByKiiUserId(user.id)
@@ -1850,6 +1981,11 @@ class MainActivity : ComponentActivity() {
 
                 recordDetectedPassenger(action, localCustomer.id, localCustomer.studentName)
             } catch (error: Exception) {
+                if (isExitingApp) {
+                    SafeVehicleLog.kiiInfo("[PASSENGER][FACE_AUTH][EXITING] resultIgnored=true")
+                    return@launch
+                }
+
                 val userNotFound = error is KiiUserNotFoundException ||
                     error.message.orEmpty().contains("USER_NOT_FOUND", ignoreCase = true)
 
@@ -1898,6 +2034,7 @@ class MainActivity : ComponentActivity() {
     private fun showUnregisteredPassengerResult(action: PassengerAction, imageBytes: ByteArray) {
         if (action == PassengerAction.BOARDING) {
             pendingUnregisteredRegistrationPhoto?.recycle()
+
             pendingUnregisteredRegistrationPhoto =
                 BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
 
@@ -1915,6 +2052,7 @@ class MainActivity : ComponentActivity() {
                 negativeText    = getString(R.string.cancel),
                 onPositive = {
                     editingCustomerId = null
+                    returnHomeAfterUnregisteredRegistration = true
 
                     val registrationPhoto = pendingUnregisteredRegistrationPhoto
 
@@ -1932,15 +2070,18 @@ class MainActivity : ComponentActivity() {
             )
         } else {
             val unregisteredToast = getString(R.string.passenger_unregistered_toast)
+
             showToast(
                 unregisteredToast,
                 Toast.LENGTH_SHORT,
                 "PASSENGER_UNREGISTERED",
                 passengerEvent = "[UNREGISTERED] action=$action"
             )
+
             cameraPreview?.resumeFaceDetection(
                 cooldownAfterResumeMs = POST_RECORD_FACE_COOLDOWN_MS
             )
+
             cameraPreview?.showStatus(activePassengerStatus())
         }
     }
@@ -1956,9 +2097,11 @@ class MainActivity : ComponentActivity() {
         } else {
             KEY_AUTO_ALIGHTED_CUSTOMERS
         }
+
         val handledIds = prefs.getStringSet(handledIdsKey, emptySet())
             ?.toMutableSet()
             ?: mutableSetOf()
+
         val customerKey = customerId.toString()
 
         if (customerKey in handledIds) {
@@ -1967,18 +2110,23 @@ class MainActivity : ComponentActivity() {
             } else {
                 getString(R.string.passenger_already_alighted_toast, identifiedName)
             }
+
             SafeVehicleLog.warn("[PASSENGER][DUPLICATE_IGNORED] action=$action countUpdated=false")
+
             showToast(
                 duplicateToast,
                 Toast.LENGTH_SHORT,
                 "PASSENGER_DUPLICATE",
                 passengerEvent = "[DUPLICATE] action=$action"
             )
+
             playPassengerRecordedChime(action)
+
             detectedFaceBitmap = null
             cameraPreview?.resumeFaceDetection(
                 cooldownAfterResumeMs = POST_RECORD_FACE_COOLDOWN_MS
             )
+
             cameraPreview?.showStatus(activePassengerStatus())
             return
         }
@@ -2127,6 +2275,7 @@ class MainActivity : ComponentActivity() {
         positiveText: CharSequence,
         negativeText: CharSequence? = null,
         compact: Boolean = false,
+        cancelable: Boolean = true,
         onPositive: () -> Unit,
         onNegative: () -> Unit = {}
     ) {
@@ -2178,9 +2327,9 @@ class MainActivity : ComponentActivity() {
             positiveButton.layoutParams = positiveButton.layoutParams.apply {
                 width = ViewGroup.LayoutParams.MATCH_PARENT
                 (this as? LinearLayout.LayoutParams)?.apply {
-                    weight = 0f
+                    weight      = 0f
                     marginStart = 0
-                    marginEnd = 0
+                    marginEnd   = 0
                 }
             }
             positiveButton.setBackgroundResource(R.drawable.bg_face_action_confirm)
@@ -2192,6 +2341,9 @@ class MainActivity : ComponentActivity() {
         val dialog = AlertDialog.Builder(this)
             .setView(dialogView)
             .create()
+
+        dialog.setCancelable(cancelable)
+        dialog.setCanceledOnTouchOutside(cancelable)
 
         dialog.setOnCancelListener { onNegative() }
 
@@ -2341,6 +2493,7 @@ class MainActivity : ComponentActivity() {
 
         while (pendingAlertChimes.isNotEmpty()) {
             val chime = pendingAlertChimes.removeFirst()
+
             val preferenceKey = when (chime) {
                 AlertChime.BOARDING_PROMPT -> KEY_SOUND_BOARDING_PROMPT
                 AlertChime.BOARDING_RECORDED,
@@ -2387,6 +2540,7 @@ class MainActivity : ComponentActivity() {
             val started = runCatching { mediaPlayer.start() }.onFailure {
                 android.util.Log.e("MainActivity", "알림음 시작 실패: $chime", it)
             }.isSuccess
+
             if (started) {
                 android.util.Log.i("MainActivity", "알림음 재생 시작: $chime")
                 return
@@ -2409,7 +2563,10 @@ class MainActivity : ComponentActivity() {
 
     /** 얼굴 감지 후 선택된 동작이 없으면 가능한 작업을 안내 */
     private fun showFaceActionPrompt() {
+        if (isTripRecoveryPromptShowing) return
+
         val boarding = prefs.getInt(KEY_BOARDING_COUNT, 0).coerceAtLeast(0)
+
         val message = if (boarding == 0) {
             R.string.camera_status_face_detected_boarding
         } else {
@@ -2482,6 +2639,7 @@ class MainActivity : ComponentActivity() {
     private fun updateCounterViews(boarding: Int, alighting: Int) {
         boardingCountLabel?.text    = getString(R.string.count_format, boarding)
         alightingCountLabel?.text   = getString(R.string.count_format, alighting)
+
         updateManualAdjustmentViews()
 
         boardingActionButton?.apply {
@@ -2573,7 +2731,7 @@ class MainActivity : ComponentActivity() {
             salt.substring(index * 2, index * 2 + 2).toInt(16).toByte()
         }
 
-        val spec = PBEKeySpec(password.toCharArray(), saltBytes, 120_000, 256)
+        val spec    = PBEKeySpec(password.toCharArray(), saltBytes, 120_000, 256)
         val factory = runCatching { SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256") }
             .getOrElse { SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1") }
 
@@ -2596,6 +2754,7 @@ class MainActivity : ComponentActivity() {
     /** Activity 종료 시 화면 하단에 남아 있는 카드 알림과 예약 작업을 정리 */
     override fun onDestroy() {
         notificationRemoval?.let(notificationHandler::removeCallbacks)
+
         stopAlertSounds()
 
         activeNotificationView?.let { view ->
@@ -2611,6 +2770,7 @@ class MainActivity : ComponentActivity() {
     /** Activity가 다시 보이면 현재 연결된 카메라 프리뷰를 재시작 */
     override fun onResume() {
         super.onResume()
+
         cameraPreview?.start()
     }
 
@@ -2624,25 +2784,73 @@ class MainActivity : ComponentActivity() {
                 negativeText    = getString(R.string.cancel),
                 compact         = true,
                 onPositive      = {
-                    prefs.edit { putBoolean(KEY_LOGGED_IN, false) }
-                    finishAffinity()
+                    if (!isExitingApp) {
+                        isExitingApp = true
+                        cameraPreview?.pauseFaceDetection()
+                        cameraPreview?.closeCamera()
+                        cameraPreview = null
+                        detectedFaceBitmap?.recycle()
+                        detectedFaceBitmap = null
+                        pendingUnregisteredRegistrationPhoto?.recycle()
+                        pendingUnregisteredRegistrationPhoto = null
+                        activePassengerAction = null
+
+                        lifecycleScope.launch {
+                            SafeVehicleLog.kiiInfo("[APP][EXIT][SDK_SHUTDOWN_WAIT]")
+                            try {
+                                kiiAuth.shutdown()
+                            } catch (error: Exception) {
+                                SafeVehicleLog.kiiError(
+                                    "[APP][EXIT][SDK_SHUTDOWN_FAILURE] " +
+                                        "cause=${SafeVehicleLog.summarize(error)}"
+                                )
+                            } finally {
+                                // 프로세스를 곧바로 종료하므로 로그인 해제는 디스크에 동기 저장한다.
+                                prefs.edit(commit = true) {
+                                    putBoolean(KEY_LOGGED_IN, false)
+                                }
+                                SafeVehicleLog.kiiInfo("[APP][EXIT][FINISH]")
+                                finishAffinity()
+                                SafeVehicleLog.kiiInfo(
+                                    "[APP][EXIT][PROCESS_TERMINATE] reason=KII_DISPOSE_NOT_REUSABLE"
+                                )
+                                android.os.Process.killProcess(android.os.Process.myPid())
+                            }
+                        }
+                    }
                 }
             )
 
-            "settings" -> renderMain()
-            "manualAdjustment" -> renderMain()
-            "legal", "org", "password", "customers" -> renderSettings()
+            "settings"          -> renderMain()
+            "manualAdjustment"  -> renderMain()
+            "legal", "org", "password" -> renderSettings()
+            "customers" -> navigateBackFromCustomerList()
             "customerForm" -> {
                 if (editingCustomerId == null) {
                     capturedBitmap?.recycle()
                     capturedBitmap = null
-                    renderCustomerList()
+                    if (returnHomeAfterUnregisteredRegistration) {
+                        navigateBackFromCustomerList()
+                    } else {
+                        renderCustomerList()
+                    }
                 } else {
                     renderCustomerDetail(editingCustomerId?.let(customerDb::getById))
                 }
             }
             "customerDetail" -> renderCustomerList()
             else -> renderMain()
+        }
+    }
+
+    /** 홈에서 시작한 미등록 사용자 등록 흐름을 끝내고 홈으로 복귀한다. */
+    private fun navigateBackFromCustomerList() {
+        if (returnHomeAfterUnregisteredRegistration) {
+            returnHomeAfterUnregisteredRegistration = false
+            editingCustomerId = null
+            renderMain()
+        } else {
+            renderSettings()
         }
     }
 }

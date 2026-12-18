@@ -152,12 +152,15 @@ class PhoneCameraPreview(
 
         texture.isOpaque = false
 
-        addView(texture, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(
+            texture,
+            LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
         status.setText(R.string.camera_status_preparing)
+
         status.textSize = 12f
 
-        status.setSingleLine(false)
+        status.isSingleLine = false
 
         status.maxLines = 2
         status.maxWidth = dp(240)
@@ -297,8 +300,8 @@ class PhoneCameraPreview(
         cooldownAfterResumeMs: Long = 0L
     ) {
         if (isFaceCapturePaused) {
-            waitingForFaceToLeave = waitForFaceToLeave
-            consecutiveEmptyFaceFrames = 0
+            waitingForFaceToLeave       = waitForFaceToLeave
+            consecutiveEmptyFaceFrames  = 0
 
             if (cooldownAfterResumeMs > 0L) {
                 ignoreFacesUntilElapsedRealtime =
@@ -322,13 +325,19 @@ class PhoneCameraPreview(
     /** 승하차 모드 선택 시 멈춘 영상과 이전 얼굴 추적을 초기화하고 새 프레임 분석을 시작 */
     fun resetPreviewForActionSelection() {
         faceAnalysisGeneration += 1
+
         isFaceCapturePaused     = false
         waitingForFaceToLeave   = false
+
         consecutiveEmptyFaceFrames = 0
+
         isShowingFaceNeedsClear = false
+
         ignoreFacesUntilElapsedRealtime = SystemClock.elapsedRealtime() + 350L
+
         resetFaceStability()
         onFaceAlignmentProgress?.invoke(0f)
+
         resumeFaceDetection(waitForFaceToLeave = false)
     }
 
@@ -343,6 +352,7 @@ class PhoneCameraPreview(
         }
 
         isCameraOpening = true
+
         val attemptId = ++cameraOpenAttemptId
 
         try {
@@ -364,6 +374,7 @@ class PhoneCameraPreview(
             }
 
             val characteristics = manager.getCameraCharacteristics(cameraId)
+
             sensorOrientation   = characteristics.get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 0
             previewSize         = choosePreviewSize(characteristics)
 
@@ -379,6 +390,7 @@ class PhoneCameraPreview(
                     }
 
                     isCameraOpening = false
+
                     camera = device
 
                     createPreview(device)
@@ -528,6 +540,7 @@ class PhoneCameraPreview(
         // success callback runs, so read all frame metadata while the Image is still open.
         val frameWidth  = frame.width
         val frameHeight = frame.height
+
         val rotationDegrees = frameRotationDegrees()
         val input = try {
             InputImage.fromMediaImage(frame, rotationDegrees)
@@ -841,10 +854,14 @@ class PhoneCameraPreview(
         runCatching { imageReader?.close() }
 
         imageReader = null
+
         jpegImageReader?.setOnImageAvailableListener(null, null)
+
         runCatching { jpegImageReader?.close() }
-        jpegImageReader = null
-        pendingPhotoCallback = null
+
+        jpegImageReader         = null
+        pendingPhotoCallback    = null
+
         runCatching { previewSurface?.release() }
 
         previewSurface = null
@@ -866,6 +883,7 @@ class PhoneCameraPreview(
         if (faceDetectorDelegate.isInitialized()) {
             faceDetector.close()
         }
+
         super.onDetachedFromWindow()
     }
 

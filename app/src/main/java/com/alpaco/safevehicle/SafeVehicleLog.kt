@@ -4,7 +4,9 @@ import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.util.Log
 
-/** Logcat에서 SafeVehicle 흐름을 한 태그와 단계별 접두사로 찾기 위한 로그 헬퍼. */
+/**
+ * Logcat에서 SafeVehicle 흐름을 한 태그와 단계별 접두사로 찾기 위한 로그 헬퍼.
+ **/
 internal object SafeVehicleLog {
     private const val TAG = "SafeVehicle"
     @Volatile private var enabled = false
@@ -15,9 +17,11 @@ internal object SafeVehicleLog {
     /** 앱의 debuggable 플래그에 따라 전체 앱 및 SDK 로그를 켜거나 끔. */
     fun configure(context: Context) {
         val wasEnabled = enabled
+
         enabled = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+
         if (enabled && !wasEnabled) {
-            Log.i(TAG, "[LOGCAT][ENABLED] app is debuggable; Kii and app diagnostics are enabled")
+            Log.d(TAG, "[LOGCAT][ENABLED] app is debuggable; Kii and app diagnostics are enabled")
         }
     }
 
@@ -48,8 +52,9 @@ internal object SafeVehicleLog {
     private fun kiiLog(priority: Int, message: String) {
         if (!enabled) return
 
-        val top = "══════════════ KII SECURE AUTH ══════════════"
-        val bottom = "══════════════ END KII SECURE AUTH ══════════"
+        val top     = "══════════════ KII SECURE AUTH ══════════════"
+        val bottom  = "══════════════ END KII SECURE AUTH ══════════"
+
         Log.println(priority, TAG, top)
         Log.println(priority, TAG, message)
         Log.println(priority, TAG, bottom)
@@ -60,22 +65,24 @@ internal object SafeVehicleLog {
         if (!enabled) return
 
         val separator = "════════════════ PASSENGER TOAST ════════════════"
-        Log.i(TAG, separator)
-        Log.i(TAG, "$event | $message")
-        Log.i(TAG, "════════════════ END PASSENGER TOAST ═══════════")
+
+        Log.d(TAG, separator)
+        Log.d(TAG, "$event | $message")
+        Log.d(TAG, "════════════════ END PASSENGER TOAST ═══════════")
     }
 
     /** 요청 본문에 포함될 수 있는 개인정보 필드는 debuggable 빌드에서만 표시. */
     fun debugPayload(context: Context, message: String) {
         if (enabled && context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
             // Android Studio often filters out Verbose/Debug; keep diagnostic payloads visible at Info.
-            Log.i(TAG, message)
+            Log.d(TAG, message)
         }
     }
 
     /** SDK 오류 설명에서 계정 정보와 전화번호 형태의 문자열을 가려서 반환. */
     fun sanitize(message: String, vararg secrets: String): String {
         var safe = message
+
         secrets.filter(String::isNotBlank).forEach { secret ->
             safe = safe.replace(secret, "[REDACTED]", ignoreCase = true)
         }

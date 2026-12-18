@@ -58,8 +58,8 @@ class LoginActivity : Activity() {
             isAppearanceLightNavigationBars = true
         }
 
-        val scrollView = root.findViewById<ScrollView>(R.id.loginScroll)
-        val login = root.findViewById<Button>(R.id.loginButton)
+        val scrollView  = root.findViewById<ScrollView>(R.id.loginScroll)
+        val login       = root.findViewById<Button>(R.id.loginButton)
 
         val basePadding = intArrayOf(
             root.paddingLeft,
@@ -225,8 +225,6 @@ class LoginActivity : Activity() {
                 ) {
                     saveAccount(id, password)
                 }
-
-                MainActivity.resetPassengerCounters(this)
 
                 prefs.edit {
                     putBoolean(

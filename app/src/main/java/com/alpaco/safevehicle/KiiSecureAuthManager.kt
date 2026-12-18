@@ -16,18 +16,27 @@ import kotlinx.coroutines.withContext
 import java.security.SecureRandom
 import kotlin.time.Duration.Companion.milliseconds
 
-/** Kii SDK 초기화와 단일 사진 등록 및 얼굴 계정 전환 호출을 한 곳에서 관리. */
+/**
+ * Kii SDK 초기화와 단일 사진 등록 및 얼굴 계정 전환 호출을 한 곳에서 관리.
+ * */
 class KiiSecureAuthManager(context: Context) {
     private val appContext = context.applicationContext
     @Volatile private var api: KiiAuthApi? = null
+    @Volatile private var cleanupApi: KiiAuthApi? = null
+    @Volatile private var shutdownRequested = false
     private val initializationMutex = Mutex()
+    private val sdkUseMutex = Mutex()
 
     init {
         SafeVehicleLog.configure(appContext)
     }
 
     /** SDK와 라이선스 초기화가 성공한 API 인스턴스를 돌려줌. */
-    suspend fun initialize(): KiiAuthApi = withContext(Dispatchers.IO) {
+    suspend fun initialize(): KiiAuthApi = withSdkUse {
+        initializeInternal()
+    }
+
+    private suspend fun initializeInternal(): KiiAuthApi = withContext(Dispatchers.IO) {
         api?.let { return@withContext it }
 
         initializationMutex.withLock {
@@ -40,6 +49,7 @@ class KiiSecureAuthManager(context: Context) {
                 .build(appContext)
 
             val initializedApi  = KiiSecureAuth.getInstance()
+            cleanupApi = initializedApi
             val result          = initializedApi.initializeWithResult(appContext)
 
             if (!result.isSuccess) {
@@ -75,8 +85,8 @@ class KiiSecureAuthManager(context: Context) {
         accountId: String,
         department: String,
         imageBytes: ByteArray
-    ): RegisteredKiiUser = withContext(Dispatchers.IO) {
-        val sdk = api ?: initialize()
+    ): RegisteredKiiUser = withSdkUse {
+        val sdk = api ?: initializeInternal()
 
         SafeVehicleLog.kiiInfo("[KII][REGISTER][START] imageProvided=true")
 
@@ -135,13 +145,16 @@ class KiiSecureAuthManager(context: Context) {
                     "sdkSuccess=false ${formatErrorCode(result.code)} durationMs=$durationMs " +
                     "message=${SafeVehicleLog.sanitize(result.message, accountId, password, name, department)}"
             )
-            error(
-                appContext.getString(
-                    R.string.kii_error_customer_registration_failed,
-                    formatErrorCode(result.code),
-                    result.message
-                )
+
+            val failureMessage = appContext.getString(
+                R.string.kii_error_customer_registration_failed,
+                formatErrorCode(result.code),
+                result.message
             )
+            if (result.code == KiiAuthErrorCode.DUPLICATE_ACCOUNT_ID) {
+                throw KiiDuplicateAccountIdException(failureMessage)
+            }
+            error(failureMessage)
         }
 
         val user = checkNotNull(result.data) {
@@ -173,7 +186,7 @@ class KiiSecureAuthManager(context: Context) {
         accountId: String
     ): ByteArray {
         val maxAttempts = 5
-        var attempt = 1
+        var attempt     = 1
 
         while (true) {
             try {
@@ -209,7 +222,7 @@ class KiiSecureAuthManager(context: Context) {
     suspend fun loginWithFallback(
         imageBytes: ByteArray,
         action: String
-    ): KiiAuthLoginResult = withContext(Dispatchers.IO) {
+    ): KiiAuthLoginResult = withSdkUse {
         SafeVehicleLog.kiiInfo("[KII][FACE_AUTH][START] action=$action")
         val requestStartedAt = SystemClock.elapsedRealtime()
 
@@ -224,7 +237,7 @@ class KiiSecureAuthManager(context: Context) {
         )
 
         val result = try {
-            (api ?: initialize()).loginWithFallback(imageBytes, action)
+            (api ?: initializeInternal()).loginWithFallback(imageBytes, action)
         } catch (error: Exception) {
             val durationMs  = SystemClock.elapsedRealtime() - requestStartedAt
             val cause       = SafeVehicleLog.summarize(error)
@@ -308,14 +321,43 @@ class KiiSecureAuthManager(context: Context) {
         login
     }
 
-    /** 로컬 저장 실패 등 등록 직후 보상이 필요할 때 SDK 사용자 레코드를 제거. */
-    suspend fun deleteUser(userId: String) = withContext(Dispatchers.IO) {
+    /** 등록 전에 Kii 서버에서 계정 ID가 이미 사용 중인지 확인. */
+    suspend fun checkAccountIdDuplicate(accountId: String): Boolean = withSdkUse {
+        val sdk = api ?: initializeInternal()
+        SafeVehicleLog.kiiInfo(
+            "[HTTP][KII_ACCOUNT_ID_CHECK][REQUEST] transport=KII_SDK " +
+                "operation=checkAccountIdDuplicate accountIdPresent=${accountId.isNotBlank()}"
+        )
+
+        val isDuplicate = try {
+            sdk.checkAccountIdDuplicate(accountId).getOrThrow()
+        } catch (error: Exception) {
+            SafeVehicleLog.kiiError(
+                "[HTTP][KII_ACCOUNT_ID_CHECK][FAILURE] " +
+                    "cause=${SafeVehicleLog.summarize(error, accountId)}"
+            )
+            throw error
+        }
+
+        SafeVehicleLog.kiiPayload(
+            appContext,
+            "[HTTP][KII_ACCOUNT_ID_CHECK][RESPONSE_DATA] sdkSuccess=true " +
+                "accountIdPresent=${accountId.isNotBlank()} duplicate=$isDuplicate"
+        )
+        SafeVehicleLog.kiiInfo(
+            "[KII][ACCOUNT_ID_CHECK][RESULT] duplicate=$isDuplicate"
+        )
+        isDuplicate
+    }
+
+    /** 로컬 저장 실패 등 등록 직후 SDK 사용자 레코드를 제거. */
+    suspend fun deleteUser(userId: String) = withSdkUse {
         SafeVehicleLog.kiiInfo(
             "[HTTP][KII_DELETE_USER][REQUEST] transport=KII_SDK operation=deleteUser userId=$userId"
         )
 
         val result = try {
-            (api ?: initialize()).deleteUser(userId)
+            (api ?: initializeInternal()).deleteUser(userId)
         } catch (error: Exception) {
             SafeVehicleLog.kiiError(
                 "[HTTP][KII_DELETE_USER][EXCEPTION] userId=$userId " +
@@ -354,6 +396,50 @@ class KiiSecureAuthManager(context: Context) {
         val alphabet    = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#"
         val random      = SecureRandom()
         return buildString(24) { repeat(24) { append(alphabet[random.nextInt(alphabet.length)]) } }
+    }
+
+    /** 요청 중에는 종료를 기다리고, 새 요청은 차단한 뒤 SDK 스트림과 인스턴스를 정리. */
+    suspend fun shutdown() = withContext(Dispatchers.IO) {
+        shutdownRequested = true
+        sdkUseMutex.withLock {
+            val sdk = api ?: cleanupApi
+            if (sdk == null) {
+                SafeVehicleLog.kiiInfo("[KII][DISPOSE][SKIPPED] sdkInstanceAvailable=false")
+                return@withLock
+            }
+
+            SafeVehicleLog.kiiInfo("[KII][DISPOSE][START]")
+            runCatching { sdk.cancelActiveStream() }
+                .onFailure { error ->
+                    SafeVehicleLog.kiiWarn(
+                        "[KII][DISPOSE][CANCEL_STREAM_FAILURE] " +
+                            "cause=${SafeVehicleLog.summarize(error)}"
+                    )
+                }
+
+            try {
+                sdk.dispose()
+
+                SafeVehicleLog.kiiInfo("[KII][DISPOSE][SUCCESS]")
+            } catch (error: Exception) {
+                SafeVehicleLog.kiiError(
+                    "[KII][DISPOSE][FAILURE] cause=${SafeVehicleLog.summarize(error)}"
+                )
+            } finally {
+                api         = null
+                cleanupApi  = null
+            }
+        }
+    }
+
+    /** SDK 메서드를 직렬화해 종료가 진행 중인 요청보다 먼저 실행되지 않게 함. */
+    private suspend fun <T> withSdkUse(block: suspend () -> T): T = withContext(Dispatchers.IO) {
+        check(!shutdownRequested) { "Kii SDK shutdown has already started" }
+
+        sdkUseMutex.withLock {
+            check(!shutdownRequested) { "Kii SDK shutdown has already started" }
+            block()
+        }
     }
 
     /** PDF 오류 코드 표의 숫자·심볼·설명을 Logcat 진단에 함께 기록. */
@@ -408,3 +494,5 @@ data class RegisteredKiiUser(
 )
 
 class KiiUserNotFoundException(message: String) : IllegalStateException(message)
+
+class KiiDuplicateAccountIdException(message: String) : IllegalStateException(message)

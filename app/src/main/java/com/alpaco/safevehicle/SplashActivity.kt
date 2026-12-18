@@ -13,23 +13,21 @@ import androidx.core.view.WindowInsetsControllerCompat
 
 
 /**
- * 앱을 시작할 때 짧은 브랜딩 화면을 보여 주고 로그인 상태에 맞는 화면으로 연결
+ * 앱을 새로 시작할 때 짧은 브랜딩 화면을 보여 주고 로그인 화면으로 연결
  */
 @SuppressLint("CustomSplashScreen")
 class SplashActivity : Activity() {
     /** 메인 스레드에서 스플래시 표시 시간을 관리 */
     private val handler = Handler(Looper.getMainLooper())
 
-    /** 표시 시간이 지나면 로그인 상태에 따라 로그인 또는 메인 Activity를 호출. */
+    /** 앱이 새로 시작될 때 이전 로그인 상태를 종료하고 로그인 화면을 표시. */
     private val route = Runnable {
         val prefs = getSharedPreferences(MainActivity.PREFS, MODE_PRIVATE)
-        val destination = if (prefs.getBoolean(MainActivity.KEY_LOGGED_IN, false)) {
-            MainActivity::class.java
-        } else {
-            LoginActivity::class.java
-        }
+        prefs.edit()
+            .putBoolean(MainActivity.KEY_LOGGED_IN, false)
+            .commit()
 
-        startActivity(Intent(this, destination))
+        startActivity(Intent(this, LoginActivity::class.java))
         finish()
     }
 

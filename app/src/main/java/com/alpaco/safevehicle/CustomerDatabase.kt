@@ -23,7 +23,7 @@ data class Customer(
 /**
  * 고객 정보와 얼굴 사진 파일 경로를 보관하는 앱 내부 SQLite 저장소
  */
-class CustomerDatabase(context: Context) : SQLiteOpenHelper(context, "safe_vehicle.db", null, 2) {
+class CustomerDatabase(context: Context) : SQLiteOpenHelper(context, "safe_vehicle.db", null, 1) {
     /** 최초 생성 시 고객 테이블과 이름·전화번호 검색용 인덱스를 생성. */
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -42,13 +42,8 @@ class CustomerDatabase(context: Context) : SQLiteOpenHelper(context, "safe_vehic
         db.execSQL("CREATE INDEX customers_phone_idx ON customers(phone)")
     }
 
-    /** Kii 계정 식별자를 기존 고객 행에 추가. */
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        if (oldVersion < 2) {
-            db.execSQL("ALTER TABLE customers ADD COLUMN kii_user_id TEXT")
-            db.execSQL("ALTER TABLE customers ADD COLUMN kii_account_id TEXT")
-        }
-    }
+    /** 사전 배포 단계에서는 DB 삭제 후 재설치하므로 마이그레이션을 수행하지 않음. */
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
 
     /** 새 고객을 저장하고 자동 생성된 고객 ID를 반환. */
     fun insert(
@@ -101,10 +96,10 @@ class CustomerDatabase(context: Context) : SQLiteOpenHelper(context, "safe_vehic
             return query()
         }
 
-        val like = "%$q%"
-        val digits = q.filter(Char::isDigit)
+        val like    = "%$q%"
+        val digits  = q.filter(Char::isDigit)
         val clauses = mutableListOf("student_name LIKE ?", "guardian_name LIKE ?", "phone LIKE ?")
-        val args = mutableListOf(like, like, like)
+        val args    = mutableListOf(like, like, like)
 
         if (digits.isNotEmpty() && digits != q) {
             clauses += "REPLACE(REPLACE(phone, '-', ''), ' ', '') LIKE ?"
@@ -122,9 +117,9 @@ class CustomerDatabase(context: Context) : SQLiteOpenHelper(context, "safe_vehic
             return emptyList()
         }
 
-        val marks = ids.joinToString(",") { "?" }
+        val marks       = ids.joinToString(",") { "?" }
         val idArguments = ids.map(Long::toString).toTypedArray()
-        val paths = query("id IN ($marks)", idArguments).map(Customer::facePath)
+        val paths       = query("id IN ($marks)", idArguments).map(Customer::facePath)
 
         writableDatabase.delete("customers", "id IN ($marks)", idArguments)
         return paths

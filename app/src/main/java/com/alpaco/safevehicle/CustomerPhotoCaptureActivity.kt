@@ -5,7 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.graphics.Rect
-import android.media.ExifInterface
+import androidx.exifinterface.media.ExifInterface
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
@@ -81,15 +81,17 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
     private val faceDetector: FaceDetector by faceDetectorDelegate
 
     /** 촬영 화면을 표시하고 전용 카메라 프리뷰 및 촬영 버튼을 연결 */
+    @SuppressLint("InflateParams")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         val root = layoutInflater.inflate(R.layout.screen_customer_photo_capture, null)
+
         setContentView(root)
         applySystemInsets(root)
 
         WindowInsetsControllerCompat(window, root).apply {
-            isAppearanceLightStatusBars = true
+            isAppearanceLightStatusBars     = true
             isAppearanceLightNavigationBars = false
         }
 
@@ -135,9 +137,10 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
             return
         }
 
-        automaticCaptureTriggered = true
-        isCheckingPhoto = true
-        captureButton?.isEnabled = false
+        automaticCaptureTriggered   = true
+        isCheckingPhoto             = true
+        captureButton?.isEnabled    = false
+
         guideLabel?.setText(R.string.customer_capture_checking)
 
         cameraPreview?.captureJpeg { jpeg ->
@@ -165,6 +168,7 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
         previewCheckRunnable?.let(previewCheckHandler::removeCallbacks)
 
         val check = Runnable { analyzePreviewForFace() }
+
         previewCheckRunnable = check
         previewCheckHandler.postDelayed(check, delayMillis)
     }
@@ -201,6 +205,7 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
                     faceProgressRing?.setProgress(bounds?.let {
                         calculateAlignmentProgress(it, frame.width, frame.height, stablePreviewFaceFrames)
                     } ?: 0f)
+
                     resetPreviewFaceStability()
 
                     val guidance = if (faces.isEmpty()) {
@@ -208,17 +213,21 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
                     } else {
                         R.string.customer_capture_align_face
                     }
+
                     guideLabel?.setText(guidance)
                     return@addOnSuccessListener
                 }
 
                 val isStable = updatePreviewFaceStability(bounds)
+
                 faceProgressRing?.setProgress(
-                    calculateAlignmentProgress(bounds, frame.width, frame.height, stablePreviewFaceFrames)
+                    calculateAlignmentProgress(
+                        bounds, frame.width, frame.height, stablePreviewFaceFrames)
                 )
 
                 if (isStable) {
                     automaticCaptureTriggered = true
+
                     faceProgressRing?.setProgress(1f)
                     captureAndCheckPhoto()
                 } else {
@@ -246,11 +255,12 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
             return false
         }
 
-        val density = resources.displayMetrics.density
+        val density     = resources.displayMetrics.density
         val ovalRadiusX = 108f * density
         val ovalRadiusY = 130f * density
-        val minimumFaceWidth = frameWidth * 0.22f
-        val minimumFaceHeight = frameHeight * 0.24f
+
+        val minimumFaceWidth    = frameWidth * 0.22f
+        val minimumFaceHeight   = frameHeight * 0.24f
 
         if (bounds.width() < minimumFaceWidth || bounds.height() < minimumFaceHeight ||
             bounds.width() > ovalRadiusX * 1.65f || bounds.height() > ovalRadiusY * 1.65f
@@ -294,11 +304,13 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
 
         val normalizedX = (bounds.exactCenterX() - frameWidth / 2f) / radiusX
         val normalizedY = (bounds.exactCenterY() - frameHeight / 2f) / radiusY
-        val centerDistance = normalizedX * normalizedX + normalizedY * normalizedY
-        val centerScore = (1f - centerDistance / 0.8f).coerceIn(0f, 1f)
 
-        val faceWidthRatio = bounds.width() / (radiusX * 2f)
+        val centerDistance  = normalizedX * normalizedX + normalizedY * normalizedY
+        val centerScore     = (1f - centerDistance / 0.8f).coerceIn(0f, 1f)
+
+        val faceWidthRatio  = bounds.width() / (radiusX * 2f)
         val faceHeightRatio = bounds.height() / (radiusY * 2f)
+
         val sizeScore = minOf(faceWidthRatio / 0.62f, faceHeightRatio / 0.62f)
             .coerceIn(0f, 1f)
         val stabilityScore = (stableFrames / 5f).coerceIn(0f, 1f)
@@ -308,6 +320,7 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
     }
 
     /** 겹치는 얼굴 위치를 여러 번 확인하고 충분히 안정되면 true 반환 */
+    @SuppressLint("CheckResult")
     private fun updatePreviewFaceStability(bounds: Rect): Boolean {
         val previous = previousPreviewFaceBounds
 
@@ -316,6 +329,7 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
         } else {
             val overlap     = Rect(bounds).apply { intersect(previous) }
             val overlapArea = overlap.width().coerceAtLeast(0) * overlap.height().coerceAtLeast(0)
+
             val smallerArea = minOf(
                 bounds.width() * bounds.height(),
                 previous.width() * previous.height()
@@ -334,25 +348,27 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
 
     /** 얼굴이 타원에서 벗어나거나 촬영 오류가 나면 안정 프레임 누적값을 초기화 */
     private fun resetPreviewFaceStability() {
-        previousPreviewFaceBounds = null
-        stablePreviewFaceFrames = 0
+        previousPreviewFaceBounds   = null
+        stablePreviewFaceFrames     = 0
     }
 
     /** JPEG의 EXIF 방향을 적용해 저장과 등록 화면에서 똑바로 보이는 bitmap으로 변환 */
     private fun decodeUprightBitmap(jpeg: ByteArray): Bitmap? = runCatching {
         val sourceBitmap = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size) ?: return null
+
         val orientation = ExifInterface(ByteArrayInputStream(jpeg)).getAttributeInt(
             ExifInterface.TAG_ORIENTATION,
             ExifInterface.ORIENTATION_NORMAL
         )
+
         val transform = Matrix()
 
         when (orientation) {
-            ExifInterface.ORIENTATION_ROTATE_90 -> transform.postRotate(90f)
-            ExifInterface.ORIENTATION_ROTATE_180 -> transform.postRotate(180f)
-            ExifInterface.ORIENTATION_ROTATE_270 -> transform.postRotate(270f)
-            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> transform.postScale(-1f, 1f)
-            ExifInterface.ORIENTATION_FLIP_VERTICAL -> transform.postScale(1f, -1f)
+            ExifInterface.ORIENTATION_ROTATE_90         -> transform.postRotate(90f)
+            ExifInterface.ORIENTATION_ROTATE_180        -> transform.postRotate(180f)
+            ExifInterface.ORIENTATION_ROTATE_270        -> transform.postRotate(270f)
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL   -> transform.postScale(-1f, 1f)
+            ExifInterface.ORIENTATION_FLIP_VERTICAL     -> transform.postScale(1f, -1f)
             ExifInterface.ORIENTATION_TRANSPOSE -> {
                 transform.postRotate(90f)
                 transform.postScale(-1f, 1f)
@@ -392,6 +408,7 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
 
                 when {
                     face == null -> showCaptureError(R.string.customer_capture_error_one_face)
+
                     face.boundingBox.width() < bitmap.width * 0.18f ||
                         face.boundingBox.height() < bitmap.height * 0.18f ->
                         showCaptureError(R.string.customer_capture_error_face_too_small)
@@ -429,6 +446,7 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
     @SuppressLint("ThreadConstraint")
     private fun returnPhotoToForm(bitmap: Bitmap) {
         val output = File(cacheDir, "customer-face-${System.currentTimeMillis()}.jpg")
+
         val saved = runCatching {
             FileOutputStream(output).use { stream ->
                 bitmap.compress(Bitmap.CompressFormat.JPEG, 92, stream)
@@ -485,6 +503,7 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
     /** 화면을 다시 열 때 전면 카메라를 재시작 */
     override fun onResume() {
         super.onResume()
+
         isScreenActive = true
         cameraPreview?.start()
     }
@@ -497,6 +516,7 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
         previewCheckRunnable = null
 
         cameraPreview?.closeCamera()
+
         super.onPause()
     }
 
