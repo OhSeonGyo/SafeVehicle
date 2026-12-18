@@ -75,7 +75,7 @@
         android:layout_height="50dp"
         android:background="#FFFFFF"
         android:hint="@string/customer_student_hint"
-        android:inputType="textPersonName|textCapWords"
+        android:inputType="textPersonName"
         android:paddingHorizontal="14dp"
         android:singleLine="true"
         android:textColor="#142A43"
@@ -88,7 +88,7 @@
         android:layout_marginTop="10dp"
         android:background="#FFFFFF"
         android:hint="@string/customer_guardian_hint"
-        android:inputType="textPersonName|textCapWords"
+        android:inputType="textPersonName"
         android:paddingHorizontal="14dp"
         android:singleLine="true"
         android:textColor="#142A43"
@@ -110,6 +110,7 @@
         android:textSize="14sp" />
 
     <TextView
+        android:id="@+id/customerPhoneHelp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"

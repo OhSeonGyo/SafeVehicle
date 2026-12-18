@@ -14,14 +14,16 @@ data class Customer(
     val studentName: String,
     val guardianName: String,
     val phone: String,
-    val facePath: String
+    val facePath: String,
+    val kiiUserId: String? = null,
+    val kiiAccountId: String? = null
 )
 
 
 /**
  * 고객 정보와 얼굴 사진 파일 경로를 보관하는 앱 내부 SQLite 저장소
  */
-class CustomerDatabase(context: Context) : SQLiteOpenHelper(context, "safe_vehicle.db", null, 1) {
+class CustomerDatabase(context: Context) : SQLiteOpenHelper(context, "safe_vehicle.db", null, 2) {
     /** 최초 생성 시 고객 테이블과 이름·전화번호 검색용 인덱스를 생성. */
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -31,6 +33,8 @@ class CustomerDatabase(context: Context) : SQLiteOpenHelper(context, "safe_vehic
                 guardian_name TEXT NOT NULL,
                 phone TEXT NOT NULL,
                 face_path TEXT NOT NULL,
+                kii_user_id TEXT,
+                kii_account_id TEXT,
                 created_at INTEGER NOT NULL
             )""".trimIndent()
         )
@@ -38,16 +42,30 @@ class CustomerDatabase(context: Context) : SQLiteOpenHelper(context, "safe_vehic
         db.execSQL("CREATE INDEX customers_phone_idx ON customers(phone)")
     }
 
-    /** 현재 스키마 버전은 1이며 향후 버전 변경 시 여기에 데이터 마이그레이션을 추가. */
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    /** Kii 계정 식별자를 기존 고객 행에 추가. */
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE customers ADD COLUMN kii_user_id TEXT")
+            db.execSQL("ALTER TABLE customers ADD COLUMN kii_account_id TEXT")
+        }
+    }
 
     /** 새 고객을 저장하고 자동 생성된 고객 ID를 반환. */
-    fun insert(student: String, guardian: String, phone: String, facePath: String): Long {
+    fun insert(
+        student: String,
+        guardian: String,
+        phone: String,
+        facePath: String,
+        kiiUserId: String,
+        kiiAccountId: String
+    ): Long {
         val values = ContentValues().apply {
             put("student_name", student)
             put("guardian_name", guardian)
             put("phone", phone)
             put("face_path", facePath)
+            put("kii_user_id", kiiUserId)
+            put("kii_account_id", kiiAccountId)
             put("created_at", System.currentTimeMillis())
         }
         return writableDatabase.insertOrThrow("customers", null, values)
@@ -60,6 +78,8 @@ class CustomerDatabase(context: Context) : SQLiteOpenHelper(context, "safe_vehic
             put("guardian_name", customer.guardianName)
             put("phone", customer.phone)
             put("face_path", customer.facePath)
+            put("kii_user_id", customer.kiiUserId)
+            put("kii_account_id", customer.kiiAccountId)
         }
         return writableDatabase.update(
             "customers", values,
@@ -69,7 +89,11 @@ class CustomerDatabase(context: Context) : SQLiteOpenHelper(context, "safe_vehic
     /** 고객 ID로 한 건을 조회하며 찾지 못하면 null을 반환. */
     fun getById(id: Long): Customer? = query("id = ?", arrayOf(id.toString())).firstOrNull()
 
-    /** 학생 이름, 보호자명, 전화번호를 검색하고 이름순 결과를 반환. */
+    /** Kii 얼굴 인증 결과의 SDK 사용자 ID와 연결된 고객을 조회. */
+    fun getByKiiUserId(userId: String): Customer? =
+        query("kii_user_id = ?", arrayOf(userId)).firstOrNull()
+
+    /** 탑승자 이름, 보호자명, 전화번호를 검색하고 이름순 결과를 반환. */
     fun search(text: String = ""): List<Customer> {
         val q = text.trim()
 
@@ -124,7 +148,7 @@ class CustomerDatabase(context: Context) : SQLiteOpenHelper(context, "safe_vehic
 
         readableDatabase.query(
             "customers",
-            arrayOf("id", "student_name", "guardian_name", "phone", "face_path"),
+            arrayOf("id", "student_name", "guardian_name", "phone", "face_path", "kii_user_id", "kii_account_id"),
             where,
             selectionArguments,
             null,
@@ -136,8 +160,10 @@ class CustomerDatabase(context: Context) : SQLiteOpenHelper(context, "safe_vehic
                     cursor.getLong(0),
                     cursor.getString(1),
                     cursor.getString(2),
-                cursor.getString(3),
-                cursor.getString(4)
+                    cursor.getString(3),
+                    cursor.getString(4),
+                    cursor.getString(5),
+                    cursor.getString(6)
                 )
             }
         }

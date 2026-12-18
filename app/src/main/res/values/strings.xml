@@ -1,9 +1,9 @@
 <resources>
     <string name="app_name">안심승하차</string>
-    <string name="app_tagline">안전한 이동을 함께 확인합니다</string>
+    <string name="app_tagline">안전한 이동을 함께 확인합니다.</string>
 
     <string name="login_title">안심승하차</string>
-    <string name="login_subtitle">운행 계정으로 로그인하세요</string>
+    <string name="login_subtitle">운행 계정으로 로그인하세요.</string>
     <string name="login_id_label">계정 아이디</string>
     <string name="login_id_hint">영문 소문자 + 숫자, 6~20자</string>
     <string name="login_id_help">영문 소문자와 숫자를 함께 입력해 주세요. (6~20자)</string>
@@ -20,7 +20,7 @@
 
     <string name="main_org_default">에이아이소프트 유치원</string>
     <string name="main_org_legacy_default">한가람 유치원</string>
-    <string name="main_org_prompt">상호명을 입력해주세요</string>
+    <string name="main_org_prompt">상호명을 입력해주세요.</string>
     <string name="settings">설정</string>
     <string name="main_realtime_title">실시간 승하차 확인</string>
     <string name="boarding_count_title">탑승 인원</string>
@@ -55,7 +55,7 @@
     <string name="settings_sound_alighting_complete_summary">모든 탑승 인원의 하차가 완료될 때</string>
     <string name="settings_org_title">상호명</string>
     <string name="settings_customer_title">고객 관리</string>
-    <string name="settings_customer_summary">학생 등록, 검색, 정보 조회 및 수정</string>
+    <string name="settings_customer_summary">탑승자 등록, 검색, 정보 조회 및 수정</string>
     <string name="settings_account_title">계정 관리</string>
     <string name="settings_password_summary">비밀번호 변경</string>
     <string name="settings_version_title">앱 버전</string>
@@ -63,7 +63,7 @@
 
     <string name="org_screen_title">상호명 변경</string>
     <string name="org_current_label">현재 상호명</string>
-    <string name="org_input_hint">상호명을 입력하세요</string>
+    <string name="org_input_hint">상호명을 입력하세요.</string>
     <string name="org_help">저장하면 메인 화면 상단에 바로 표시됩니다.</string>
     <string name="save">저장</string>
     <string name="cancel">취소</string>
@@ -96,7 +96,7 @@
     <string name="customer_list_empty">등록된 고객이 없습니다.</string>
     <string name="customer_search_empty">검색 결과가 없습니다.</string>
     <string name="customer_detail_title">고객 정보</string>
-    <string name="customer_student_name">학생 이름</string>
+    <string name="customer_student_name">탑승자 이름</string>
     <string name="customer_guardian_name">보호자 성명</string>
     <string name="customer_phone">휴대폰 번호</string>
     <string name="customer_edit_button">정보 수정</string>
@@ -110,15 +110,23 @@
     <string name="customer_capture_button">◉ 사진 촬영</string>
     <string name="customer_capture_new_button">◉ 새 얼굴 사진 촬영</string>
     <string name="customer_info_section">고객 정보</string>
-    <string name="customer_student_hint">학생 이름</string>
+    <string name="customer_student_hint">탑승자 이름</string>
     <string name="customer_guardian_hint">보호자 성명</string>
     <string name="customer_phone_hint">휴대폰 번호 (숫자만)</string>
+    <string name="customer_phone_new_hint">휴대폰 번호 (010 시작, 숫자만)</string>
     <string name="customer_phone_help">국내 휴대폰 번호만 입력 가능합니다. 숫자 10~11자리</string>
+    <string name="customer_phone_new_help">신규 등록은 010으로 시작하는 숫자 11자리만 가능합니다.</string>
     <string name="customer_save_button">정보 저장</string>
+    <string name="customer_register_failure_toast">얼굴 등록에 실패했습니다. 입력 내용을 확인해 주세요.</string>
+    <string name="customer_auth_prepare_failure_toast">얼굴 인증 준비에 실패했습니다. 다시 시도해 주세요.</string>
+    <string name="customer_auth_preparing">얼굴 인증 준비 중...</string>
     <string name="customer_update_button">수정 내용 저장</string>
-    <string name="customer_error_student">학생 이름을 입력해 주세요.</string>
+    <string name="customer_register_server_progress">얼굴 정보를 서버에 등록하는 중입니다.</string>
+    <string name="customer_register_local_progress">고객 정보를 기기에 저장하는 중입니다.</string>
+    <string name="customer_error_student">탑승자 이름을 입력해 주세요.</string>
     <string name="customer_error_guardian">보호자 성명을 입력해 주세요.</string>
     <string name="customer_error_phone">휴대폰 번호를 10~11자리 숫자로 입력해 주세요.</string>
+    <string name="customer_error_phone_new">010으로 시작하는 휴대폰 번호 11자리를 입력해 주세요.</string>
     <string name="customer_error_photo_required">휴대폰 카메라로 얼굴 사진을 촬영해 주세요.</string>
     <string name="customer_error_photo_save">얼굴 사진 저장에 실패했습니다.</string>
     <string name="customer_toast_saved">고객 정보를 저장했습니다.</string>
@@ -126,7 +134,7 @@
     <string name="customer_toast_photo_captured">얼굴 사진을 촬영했습니다.</string>
     <string name="customer_toast_preview_unavailable">카메라 프리뷰가 준비되지 않았습니다.</string>
     <string name="customer_photo_placeholder">사진 촬영 버튼을 눌러 얼굴 사진을 등록해 주세요.</string>
-    <string name="customer_photo_description">등록할 학생의 얼굴 사진</string>
+    <string name="customer_photo_description">등록할 탑승자의 얼굴 사진</string>
     <string name="customer_capture_title">얼굴 사진 촬영</string>
     <string name="customer_capture_preparing">전면 카메라를 준비하고 있습니다.</string>
     <string name="customer_capture_guide">얼굴 중심을 프리뷰 가운데에\n맞춰 주세요.</string>
@@ -148,6 +156,10 @@
     <string name="customer_delete_selected_message">선택한 %1$d명의 고객 정보와 얼굴 사진을 삭제합니다. 삭제 후 복구할 수 없습니다.</string>
     <string name="customer_delete_all_title">전체 고객 정보를 삭제할까요?</string>
     <string name="customer_delete_all_message">등록된 고객 %1$d명의 정보와 얼굴 사진을 모두 삭제합니다. 삭제 후 복구할 수 없습니다.</string>
+    <string name="customer_delete_progress_format">고객 정보를 삭제하는 중입니다. (%1$d/%2$d명)</string>
+    <string name="customer_delete_success_format">고객 %1$d명을 삭제했습니다.</string>
+    <string name="customer_delete_partial_failure_format">서버에서 삭제하지 못한 고객 %1$d명은 기기에 유지했습니다.</string>
+    <string name="customer_delete_local_failure">로컬 고객 정보 삭제를 완료하지 못했습니다. 고객 목록을 확인해 주세요.</string>
     <string name="delete">삭제</string>
 
     <string name="exit_title">앱을 종료하시겠습니까?</string>
@@ -155,26 +167,61 @@
     <string name="exit_button">종료</string>
 
     <string name="camera_status_preparing">휴대폰 카메라 준비 중</string>
-    <string name="camera_status_permission_needed">카메라 권한이 필요합니다</string>
-    <string name="camera_status_front_unavailable">전면 카메라를 사용할 수 없습니다</string>
-    <string name="camera_status_disconnected">카메라 연결이 끊겼습니다</string>
-    <string name="camera_status_open_failed">카메라를 열 수 없습니다</string>
-    <string name="camera_status_check_permission">카메라 권한을 확인해 주세요</string>
-    <string name="camera_status_unavailable">휴대폰 카메라를 사용할 수 없습니다</string>
+    <string name="camera_status_permission_needed">카메라 권한이 필요합니다.</string>
+    <string name="camera_status_front_unavailable">전면 카메라를 사용할 수 없습니다.</string>
+    <string name="camera_status_disconnected">카메라 연결이 끊겼습니다.</string>
+    <string name="camera_status_open_failed">카메라를 열 수 없습니다.</string>
+    <string name="camera_status_check_permission">카메라 권한을 확인해 주세요.</string>
+    <string name="camera_status_unavailable">휴대폰 카메라를 사용할 수 없습니다.</string>
     <string name="camera_status_active">카메라 사용 중</string>
     <string name="camera_status_face_detected">얼굴 감지됨</string>
-    <string name="camera_status_boarding_recorded">탑승 1명 추가됨</string>
-    <string name="camera_status_alighting_recorded">하차 1명 처리됨</string>
-    <string name="camera_status_alighting_completed">하차가 완료되었습니다</string>
-    <string name="camera_status_face_needs_clear">얼굴이 작거나 중앙에서 벗어났습니다.\n얼굴 중심을 프리뷰 가운데에 맞춰 주세요</string>
-    <string name="camera_status_face_detected_boarding">얼굴 감지됨\n탑승 버튼을 누르세요</string>
-    <string name="camera_status_face_detected_choose_action">얼굴 감지됨\n탑승 또는 하차 버튼을 누르세요</string>
-    <string name="passenger_action_required_title">승하차 동작을 선택해 주세요</string>
+    <string name="camera_status_boarding_recorded">탑승 1명 추가되었습니다.</string>
+    <string name="camera_status_alighting_recorded">하차 1명 처리되었습니다.</string>
+    <string name="passenger_already_boarded_toast">%1$s은 이미 탑승 완료하였습니다.</string>
+    <string name="passenger_already_alighted_toast">%1$s은 이미 하차 완료하였습니다.</string>
+    <string name="passenger_unregistered_title">등록된 탑승자가 아닙니다.</string>
+    <string name="passenger_unregistered_register_prompt">신규 등록 하시겠습니까?</string>
+    <string name="passenger_register_button">등록</string>
+    <string name="passenger_unregistered_toast">등록되지 않은 사용자입니다.</string>
+    <string name="passenger_recorded_boarding_toast">%1$s 탑승, 1명 추가되었습니다.</string>
+    <string name="passenger_recorded_alighting_toast">%1$s 하차, 1명 처리되었습니다.</string>
+    <string name="passenger_auth_failure_toast">얼굴 인증에 실패했습니다. 다시 시도해 주세요.</string>
+    <string name="kii_activity_init_failure_toast">얼굴 인증을 준비하지 못했습니다. 앱을 다시 시작해 주세요.</string>
+    <string name="kii_error_initialization_failed">Kii SDK 초기화 실패 (%1$s): %2$s</string>
+    <string name="kii_error_customer_registration_failed">얼굴 등록 실패 (%1$s): %2$s</string>
+    <string name="kii_error_registration_response_missing_user">얼굴 등록 응답에 사용자 정보가 없습니다.</string>
+    <string name="kii_process_starting_retry_token" translatable="false">곧 프로세스를 시작합니다</string>
+    <string name="kii_process_starting_retry_token_short" translatable="false">프로세스를 시작합니다</string>
+    <string name="kii_error_face_authentication_failed">얼굴 인증 실패 (%1$s): %2$s</string>
+    <string name="kii_error_face_auth_response_empty">얼굴 인증 응답이 비어 있습니다.</string>
+    <string name="kii_error_registered_user_not_found">등록된 사용자를 찾지 못했습니다.</string>
+    <string name="kii_error_face_auth_response_missing_user">얼굴 인증 응답에 사용자 정보가 없습니다.</string>
+    <string name="kii_error_user_deletion_failed">Kii 사용자 삭제 실패: %1$s</string>
+    <string name="kii_error_code_java_unclassified">Java 미분류 실패(일반 예외 또는 조회 실패)</string>
+    <string name="kii_error_code_duplicate_face">중복 얼굴</string>
+    <string name="kii_error_code_duplicate_account_id">중복 계정 ID</string>
+    <string name="kii_error_code_invalid_image">유효하지 않은 이미지</string>
+    <string name="kii_error_code_liveness_failed">얼굴 검출 또는 특징 추출 실패</string>
+    <string name="kii_error_code_timeout">처리 시간 초과</string>
+    <string name="kii_error_code_user_not_found">일치하는 사용자 없음</string>
+    <string name="kii_error_code_invalid_credentials">계정 정보 또는 인증 불일치</string>
+    <string name="kii_error_code_canceled">처리 취소</string>
+    <string name="kii_error_code_unknown">분류되지 않은 오류</string>
+    <string name="kii_error_code_null">성공 결과의 기본 코드(오류 아님)</string>
+    <string name="kii_error_code_initialization_failed">SDK 초기화 실패</string>
+    <string name="kii_error_code_license_expired">라이선스 만료</string>
+    <string name="kii_error_code_license_check_required">라이선스 확인 필요</string>
+    <string name="kii_error_code_unmapped">문서에 정의되지 않은 코드</string>
+    <string name="camera_status_alighting_completed">하차가 완료되었습니다.</string>
+    <string name="camera_status_face_needs_clear">얼굴이 작거나 중앙에서 벗어났습니다.\n얼굴 중심을 프리뷰 가운데에 맞춰 주세요.</string>
+    <string name="camera_status_face_detected_boarding">얼굴 감지됨\n탑승 버튼을 누르세요.</string>
+    <string name="camera_status_face_detected_choose_action">얼굴 감지됨\n탑승 또는 하차 버튼을 누르세요.</string>
+    <string name="passenger_action_required_title">승하차 동작을 선택해 주세요.</string>
     <string name="face_action_icon_description">얼굴 인식</string>
     <string name="face_action_cancel">닫기</string>
     <string name="alert_icon_description">안내</string>
-    <string name="camera_status_waiting_boarding">탑승 인식 중 · 얼굴을 보여주세요</string>
-    <string name="camera_status_waiting_alighting">하차 인식 중 · 얼굴을 보여주세요</string>
+    <string name="camera_status_waiting_boarding">탑승 인식 중 · 얼굴을 보여주세요.</string>
+    <string name="camera_status_waiting_alighting">하차 인식 중 · 얼굴을 보여주세요.</string>
     <string name="alighting_completed_title">하차 완료</string>
     <string name="alighting_completed_message">모든 탑승 인원의 하차가 완료되었습니다.</string>
     <string name="alighting_completed_icon_description">완료</string>
@@ -200,7 +247,7 @@
     <string name="legal_child_title">만 14세 미만 아동의 동의와 확인</string>
     <string name="legal_child_body">만 14세 미만 아동의 개인정보를 동의에 근거해 처리할 때에는 법정대리인의 동의를 받고 실제 동의 여부를 확인해야 합니다. 아동에게 처리 내용을 안내할 때에는 이해하기 쉬운 형식과 명확한 표현을 사용해야 합니다. 얼굴정보가 민감정보에 해당하는 경우에는 법정대리인의 별도 민감정보 동의 및 확인 절차도 함께 설계하세요. 확인에 필요한 정보만 수집하고, 법정대리인 확인자료를 불필요하게 복사·장기 보관하지 않도록 기준을 정하세요.</string>
     <string name="legal_consent_title">동의서에 구체적으로 적을 내용</string>
-    <string name="legal_consent_body">• 처리 목적: 차량 승하차 확인 및 보호자 안전 알림\n• 항목: 학생 이름, 보호자 연락처, 얼굴 사진 및 식별용 특징정보(사용하는 경우)\n• 보유·이용 기간과 삭제 시점\n• 동의 거부 권리와 거부에 따른 실제 불이익\n• 민감정보 처리 동의는 일반 개인정보 동의와 구분\n• 제공·위탁이 있으면 받는 자 또는 수탁사, 제공 항목·목적·기간을 별도로 안내\n동의 항목은 알아보기 쉽게 구분하고, 선택 가능한 동의는 한 번에 묶지 않는 것이 좋습니다.</string>
+    <string name="legal_consent_body">• 처리 목적: 차량 승하차 확인 및 보호자 안전 알림\n• 항목: 탑승자 이름, 보호자 연락처, 얼굴 사진 및 식별용 특징정보(사용하는 경우)\n• 보유·이용 기간과 삭제 시점\n• 동의 거부 권리와 거부에 따른 실제 불이익\n• 민감정보 처리 동의는 일반 개인정보 동의와 구분\n• 제공·위탁이 있으면 받는 자 또는 수탁사, 제공 항목·목적·기간을 별도로 안내\n동의 항목은 알아보기 쉽게 구분하고, 선택 가능한 동의는 한 번에 묶지 않는 것이 좋습니다.</string>
     <string name="legal_sms_title">보호자 문자 알림</string>
     <string name="legal_sms_body">자동 문자를 도입한다면 보호자 연락처를 어떤 목적으로 쓰는지, 탑승·하차 중 언제 어떤 내용이 어느 번호로 발송되는지 안내하세요. 문자 발송 대행사나 통신 서비스가 개인정보를 처리하면 위탁·제공 여부와 처리 범위를 확인해 고지하고 계약 및 관리 절차를 마련해야 합니다. 발송·실패 기록도 최소한으로 남기고 보관기간과 삭제 시점을 정하세요. 안전 알림 문자와 홍보성 문자는 목적과 동의를 분리해 관리하세요.</string>
     <string name="legal_retention_title">보관·접근·삭제 기준</string>
