@@ -17,13 +17,14 @@ import java.security.SecureRandom
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Kii SDK 초기화와 단일 사진 등록 및 얼굴 계정 전환 호출을 한 곳에서 관리.
+ * Kii(한국인식산업) SDK 초기화와 단일 사진 등록 및 얼굴 계정 전환 호출을 한 곳에서 관리.
  * */
 class KiiSecureAuthManager(context: Context) {
     private val appContext = context.applicationContext
-    @Volatile private var api: KiiAuthApi? = null
-    @Volatile private var cleanupApi: KiiAuthApi? = null
-    @Volatile private var shutdownRequested = false
+
+    @Volatile private var api: KiiAuthApi?          = null
+    @Volatile private var cleanupApi: KiiAuthApi?   = null
+    @Volatile private var shutdownRequested         = false
     private val initializationMutex = Mutex()
     private val sdkUseMutex = Mutex()
 
