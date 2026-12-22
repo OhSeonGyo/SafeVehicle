@@ -113,6 +113,8 @@
     <string name="customer_photo_captured">촬영한 사진</string>
     <string name="customer_capture_button">◉ 사진 촬영</string>
     <string name="customer_capture_new_button">◉ 새 얼굴 사진 촬영</string>
+    <string name="customer_capture_server_linked_unavailable">서버 인증 사진 (수정 불가)</string>
+    <string name="customer_photo_server_linked_description">서버 얼굴 인증 정보와 연결된 사진입니다. 변경하려면 고객을 삭제하고 다시 등록해 주세요.</string>
     <string name="customer_info_section">고객 정보</string>
     <string name="customer_student_hint">탑승자 이름</string>
     <string name="customer_guardian_hint">보호자 성명</string>
@@ -137,6 +139,7 @@
     <string name="customer_error_photo_save">얼굴 사진 저장에 실패했습니다.</string>
     <string name="customer_toast_saved">고객 정보를 저장했습니다.</string>
     <string name="customer_toast_updated">고객 정보를 수정했습니다.</string>
+    <string name="customer_update_failure">고객 정보를 저장하지 못했습니다. 다시 시도해 주세요.</string>
     <string name="customer_toast_photo_captured">얼굴 사진을 촬영했습니다.</string>
     <string name="customer_toast_preview_unavailable">카메라 프리뷰가 준비되지 않았습니다.</string>
     <string name="customer_photo_placeholder">사진 촬영 버튼을 눌러 얼굴 사진을 등록해 주세요.</string>
@@ -189,6 +192,7 @@
     <string name="passenger_unregistered_register_prompt">신규 등록 하시겠습니까?</string>
     <string name="passenger_register_button">등록</string>
     <string name="passenger_unregistered_toast">등록되지 않은 사용자입니다.</string>
+    <string name="passenger_local_mapping_missing_toast">고객 정보 동기화가 필요합니다. 관리자에게 문의해 주세요.</string>
     <string name="passenger_recorded_boarding_toast">%1$s 탑승, 1명 추가되었습니다.</string>
     <string name="passenger_recorded_alighting_toast">%1$s 하차, 1명 처리되었습니다.</string>
     <string name="passenger_auth_failure_toast">얼굴 인증에 실패했습니다. 다시 시도해 주세요.</string>

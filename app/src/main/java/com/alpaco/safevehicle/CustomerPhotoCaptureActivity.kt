@@ -144,6 +144,10 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
         guideLabel?.setText(R.string.customer_capture_checking)
 
         cameraPreview?.captureJpeg { jpeg ->
+            if (!isScreenActive || isFinishing || isDestroyed) {
+                return@captureJpeg
+            }
+
             if (jpeg == null) {
                 showCaptureError(R.string.customer_capture_error_camera)
                 return@captureJpeg
@@ -404,16 +408,28 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
     private fun validateFace(bitmap: Bitmap) {
         faceDetector.process(InputImage.fromBitmap(bitmap, 0))
             .addOnSuccessListener { faces ->
+                if (!isScreenActive || isFinishing || isDestroyed) {
+                    bitmap.recycle()
+                    return@addOnSuccessListener
+                }
+
                 val face = faces.singleOrNull()
 
                 when {
-                    face == null -> showCaptureError(R.string.customer_capture_error_one_face)
+                    face == null -> {
+                        bitmap.recycle()
+                        showCaptureError(R.string.customer_capture_error_one_face)
+                    }
 
                     face.boundingBox.width() < bitmap.width * 0.18f ||
-                        face.boundingBox.height() < bitmap.height * 0.18f ->
+                        face.boundingBox.height() < bitmap.height * 0.18f -> {
+                        bitmap.recycle()
                         showCaptureError(R.string.customer_capture_error_face_too_small)
-                    !isFaceCentered(face.boundingBox, bitmap.width, bitmap.height) ->
+                    }
+                    !isFaceCentered(face.boundingBox, bitmap.width, bitmap.height) -> {
+                        bitmap.recycle()
                         showCaptureError(R.string.customer_capture_error_face_off_center)
+                    }
                     else -> {
                         val facePhoto = cropAroundFace(bitmap, face.boundingBox)
 
@@ -426,7 +442,10 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
                 }
             }
             .addOnFailureListener {
-                showCaptureError(R.string.customer_capture_error_face_check)
+                if (!bitmap.isRecycled) bitmap.recycle()
+                if (isScreenActive && !isFinishing && !isDestroyed) {
+                    showCaptureError(R.string.customer_capture_error_face_check)
+                }
             }
     }
 
@@ -449,11 +468,14 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
 
         val saved = runCatching {
             FileOutputStream(output).use { stream ->
-                bitmap.compress(Bitmap.CompressFormat.JPEG, 92, stream)
+                check(bitmap.compress(Bitmap.CompressFormat.JPEG, 92, stream))
             }
+            true
         }.getOrDefault(false)
+        bitmap.recycle()
 
         if (!saved) {
+            output.delete()
             showCaptureError(R.string.customer_capture_error_photo)
             return
         }
@@ -464,6 +486,8 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
 
     /** 촬영 또는 얼굴 확인 실패를 안내하고 다시 촬영할 수 있게 버튼을 되돌림 */
     private fun showCaptureError(messageResource: Int) {
+        if (!isScreenActive || isFinishing || isDestroyed) return
+
         isCheckingPhoto             = false
         automaticCaptureTriggered   = false
         ignorePreviewFacesUntil     = SystemClock.elapsedRealtime() + 1_500L
@@ -511,6 +535,12 @@ class CustomerPhotoCaptureActivity : ComponentActivity() {
     /** 촬영 화면이 가려지면 카메라 세션을 닫음 */
     override fun onPause() {
         isScreenActive = false
+
+        if (isCheckingPhoto) {
+            isCheckingPhoto = false
+            automaticCaptureTriggered = false
+            faceProgressRing?.setProgress(0f)
+        }
 
         previewCheckRunnable?.let(previewCheckHandler::removeCallbacks)
         previewCheckRunnable = null

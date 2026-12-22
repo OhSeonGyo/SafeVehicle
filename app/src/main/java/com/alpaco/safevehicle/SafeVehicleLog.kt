@@ -71,6 +71,15 @@ internal object SafeVehicleLog {
         Log.d(TAG, "════════════════ END PASSENGER TOAST ═══════════")
     }
 
+    /** Kii 얼굴 요청의 요청·응답·로컬 연결 로그를 ID별 구분선으로 감쌈. */
+    fun passengerAuthTrace(requestId: String, stage: String, details: String) {
+        if (!enabled) return
+
+        Log.i(TAG, "════════════ PASSENGER AUTH [$stage] BEGIN ════════════")
+        Log.i(TAG, "requestId=$requestId $details")
+        Log.i(TAG, "════════════ PASSENGER AUTH [$stage] END ══════════════")
+    }
+
     /** 요청 본문에 포함될 수 있는 개인정보 필드는 debuggable 빌드에서만 표시. */
     fun debugPayload(context: Context, message: String) {
         if (enabled && context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {

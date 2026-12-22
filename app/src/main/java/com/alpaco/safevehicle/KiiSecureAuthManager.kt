@@ -14,6 +14,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.security.SecureRandom
+import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
@@ -51,7 +52,8 @@ class KiiSecureAuthManager(context: Context) {
 
             val initializedApi  = KiiSecureAuth.getInstance()
             cleanupApi = initializedApi
-            val result          = initializedApi.initializeWithResult(appContext)
+
+            val result = initializedApi.initializeWithResult(appContext)
 
             if (!result.isSuccess) {
                 SafeVehicleLog.kiiError(
@@ -132,6 +134,7 @@ class KiiSecureAuthManager(context: Context) {
             )
             throw error
         }
+
         val durationMs = SystemClock.elapsedRealtime() - requestStartedAt
 
         if (!result.isSuccess) {
@@ -222,29 +225,49 @@ class KiiSecureAuthManager(context: Context) {
     /** 현재 사용자 우선 1:1 확인 후 미일치 시 전체 사용자 중 찾아 계정을 전환. */
     suspend fun loginWithFallback(
         imageBytes: ByteArray,
-        action: String
+        action: String,
+        requestId: String = UUID.randomUUID().toString()
     ): KiiAuthLoginResult = withSdkUse {
-        SafeVehicleLog.kiiInfo("[KII][FACE_AUTH][START] action=$action")
+        SafeVehicleLog.kiiInfo("[KII][FACE_AUTH][START] requestId=$requestId action=$action")
         val requestStartedAt = SystemClock.elapsedRealtime()
+        val sdk = api ?: initializeInternal()
+        val currentUserId = try {
+            sdk.getCurrentUser().getOrNull()?.id?.takeIf(String::isNotBlank)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            SafeVehicleLog.kiiWarn(
+                "[KII][FACE_AUTH][CURRENT_USER_UNAVAILABLE] requestId=$requestId " +
+                    "type=${error.javaClass.simpleName}"
+            )
+            null
+        }
 
         SafeVehicleLog.kiiInfo(
-            "[HTTP][KII_FACE_AUTH][REQUEST] transport=KII_SDK operation=loginWithFallback action=$action"
+            "[HTTP][KII_FACE_AUTH][REQUEST] transport=KII_SDK operation=loginWithFallback " +
+                "requestId=$requestId action=$action"
         )
 
         SafeVehicleLog.kiiPayload(
             appContext,
-            "[HTTP][KII_FACE_AUTH][REQUEST_DATA] action=$action imageBytes=${imageBytes.size} " +
+            "[HTTP][KII_FACE_AUTH][REQUEST_DATA] requestId=$requestId action=$action " +
+                "sdkCurrentUserId=${currentUserId ?: "none"} imageBytes=${imageBytes.size} " +
                 "imagePayload=[OMITTED_BINARY_BIOMETRIC_DATA]"
+        )
+        SafeVehicleLog.passengerAuthTrace(
+            requestId,
+            "KII_REQUEST",
+            "action=$action sdkCurrentUserId=${currentUserId ?: "none"} imageBytes=${imageBytes.size}"
         )
 
         val result = try {
-            (api ?: initializeInternal()).loginWithFallback(imageBytes, action)
+            sdk.loginWithFallback(imageBytes, action)
         } catch (error: Exception) {
             val durationMs  = SystemClock.elapsedRealtime() - requestStartedAt
             val cause       = SafeVehicleLog.summarize(error)
 
             SafeVehicleLog.kiiError(
-                "[HTTP][KII_FACE_AUTH][EXCEPTION] action=$action " +
+                "[HTTP][KII_FACE_AUTH][EXCEPTION] requestId=$requestId action=$action " +
                     "httpStatus=${SafeVehicleLog.httpStatus(cause) ?: "not-exposed-by-sdk"} durationMs=$durationMs " +
                     "cause=$cause"
             )
@@ -254,14 +277,20 @@ class KiiSecureAuthManager(context: Context) {
         val durationMs = SystemClock.elapsedRealtime() - requestStartedAt
 
         if (!result.isSuccess) {
+            SafeVehicleLog.passengerAuthTrace(
+                requestId,
+                "KII_RESPONSE",
+                "sdkSuccess=false code=${result.code} durationMs=$durationMs"
+            )
             SafeVehicleLog.kiiWarn(
-                "[HTTP][KII_FACE_AUTH][RESPONSE] httpStatus=${SafeVehicleLog.httpStatus(result.message) ?: "not-exposed-by-sdk"} " +
+                "[HTTP][KII_FACE_AUTH][RESPONSE] requestId=$requestId " +
+                    "httpStatus=${SafeVehicleLog.httpStatus(result.message) ?: "not-exposed-by-sdk"} " +
                     "sdkSuccess=false ${formatErrorCode(result.code)} durationMs=$durationMs " +
                     "message=${SafeVehicleLog.sanitize(result.message)}"
             )
 
-            val codeDetails = formatErrorCode(result.code)
-            val failureMessage = appContext.getString(
+            val codeDetails     = formatErrorCode(result.code)
+            val failureMessage  = appContext.getString(
                 R.string.kii_error_face_authentication_failed,
                 codeDetails,
                 result.message
@@ -269,7 +298,7 @@ class KiiSecureAuthManager(context: Context) {
 
             if (result.code == KiiAuthErrorCode.USER_NOT_FOUND) {
                 SafeVehicleLog.kiiWarn(
-                    "[KII][FACE_AUTH][USER_NOT_FOUND] action=$action $codeDetails " +
+                    "[KII][FACE_AUTH][USER_NOT_FOUND] requestId=$requestId action=$action $codeDetails " +
                         "message=${SafeVehicleLog.sanitize(result.message)}"
                 )
                 throw KiiUserNotFoundException(failureMessage)
@@ -283,8 +312,14 @@ class KiiSecureAuthManager(context: Context) {
         }
 
         if (!login.isSuccess) {
+            SafeVehicleLog.passengerAuthTrace(
+                requestId,
+                "KII_RESPONSE",
+                "sdkSuccess=false authType=${login.authType} durationMs=$durationMs"
+            )
             SafeVehicleLog.kiiWarn(
-                "[HTTP][KII_FACE_AUTH][RESPONSE] sdkSuccess=false authType=${login.authType} durationMs=$durationMs " +
+                "[HTTP][KII_FACE_AUTH][RESPONSE] requestId=$requestId sdkSuccess=false " +
+                    "authType=${login.authType} durationMs=$durationMs " +
                     "message=${SafeVehicleLog.sanitize(login.message)}"
             )
 
@@ -303,28 +338,41 @@ class KiiSecureAuthManager(context: Context) {
             appContext.getString(R.string.kii_error_face_auth_response_missing_user)
         }
 
+        SafeVehicleLog.passengerAuthTrace(
+            requestId,
+            "KII_RESPONSE",
+            "sdkSuccess=true responseKiiUserId=${user.id} authType=${login.authType} " +
+                "durationMs=$durationMs"
+        )
+
         SafeVehicleLog.kiiInfo(
-            "[HTTP][KII_FACE_AUTH][RESPONSE] httpStatus=not-exposed-by-sdk sdkSuccess=true " +
+            "[HTTP][KII_FACE_AUTH][RESPONSE] requestId=$requestId " +
+                "httpStatus=not-exposed-by-sdk sdkSuccess=true " +
                     "${formatErrorCode(result.code)} authType=${login.authType} durationMs=$durationMs"
         )
 
         SafeVehicleLog.kiiPayload(
             appContext,
-            "[HTTP][KII_FACE_AUTH][RESPONSE_DATA] sdkSuccess=true ${formatErrorCode(result.code)} " +
+            "[HTTP][KII_FACE_AUTH][RESPONSE_DATA] requestId=$requestId sdkSuccess=true " +
+                "${formatErrorCode(result.code)} " +
                 "authType=${login.authType} message=${SafeVehicleLog.sanitize(login.message)} " +
-                "userId=${user.id} name=${user.name} accountId=${user.accountId} " +
+                "responseUserId=${user.id} name=${user.name} accountId=${user.accountId} " +
                 "department=${user.department} registeredAt=${user.registeredAt} " +
                 "updatedAt=${user.updatedAt} active=${user.isActive} " +
                 "profileImagePathPresent=${!user.profileImagePath.isNullOrBlank()}"
         )
 
-        SafeVehicleLog.kiiInfo("[KII][FACE_AUTH][SUCCESS] action=$action userIdPresent=${user.id.isNotBlank()}")
+        SafeVehicleLog.kiiInfo(
+            "[KII][FACE_AUTH][SUCCESS] requestId=$requestId action=$action " +
+                "responseUserId=${user.id}"
+        )
         login
     }
 
     /** 등록 전에 Kii 서버에서 계정 ID가 이미 사용 중인지 확인. */
     suspend fun checkAccountIdDuplicate(accountId: String): Boolean = withSdkUse {
         val sdk = api ?: initializeInternal()
+
         SafeVehicleLog.kiiInfo(
             "[HTTP][KII_ACCOUNT_ID_CHECK][REQUEST] transport=KII_SDK " +
                 "operation=checkAccountIdDuplicate accountIdPresent=${accountId.isNotBlank()}"
@@ -345,9 +393,11 @@ class KiiSecureAuthManager(context: Context) {
             "[HTTP][KII_ACCOUNT_ID_CHECK][RESPONSE_DATA] sdkSuccess=true " +
                 "accountIdPresent=${accountId.isNotBlank()} duplicate=$isDuplicate"
         )
+
         SafeVehicleLog.kiiInfo(
             "[KII][ACCOUNT_ID_CHECK][RESULT] duplicate=$isDuplicate"
         )
+
         isDuplicate
     }
 
@@ -404,12 +454,14 @@ class KiiSecureAuthManager(context: Context) {
         shutdownRequested = true
         sdkUseMutex.withLock {
             val sdk = api ?: cleanupApi
+
             if (sdk == null) {
                 SafeVehicleLog.kiiInfo("[KII][DISPOSE][SKIPPED] sdkInstanceAvailable=false")
                 return@withLock
             }
 
             SafeVehicleLog.kiiInfo("[KII][DISPOSE][START]")
+
             runCatching { sdk.cancelActiveStream() }
                 .onFailure { error ->
                     SafeVehicleLog.kiiWarn(
@@ -420,7 +472,6 @@ class KiiSecureAuthManager(context: Context) {
 
             try {
                 sdk.dispose()
-
                 SafeVehicleLog.kiiInfo("[KII][DISPOSE][SUCCESS]")
             } catch (error: Exception) {
                 SafeVehicleLog.kiiError(
